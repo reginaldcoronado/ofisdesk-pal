@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ofis DeskPal v1.0.0 — Executive &amp; IT Operations Productivity Workspace</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.4px;
+    }
+    .brand span { color: var(--accent); }
+    .pill {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+    button, .btn-link {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.48rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    button:hover, .btn-link:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: #7dd3fc; }
+    .btn-green {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    /* Telemetry Strip */
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-val { font-size: 1.5rem; font-weight: 800; margin-top: 0.2rem; color: var(--text); }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 880px) {
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid var(--border);
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .panel-header h2 { font-size: 1.05rem; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--border);
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 0.85rem; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
+    input[type="text"], input[type="url"], select, textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+    /* Saved Items List */
+    .item-list { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1rem; }
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+    .item-meta { font-size: 0.76rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .item-title { font-weight: 700; font-size: 0.96rem; margin: 0.15rem 0; }
+    .item-body { font-size: 0.84rem; color: var(--muted); white-space: pre-wrap; }
+
+    /* Deep Work Timer */
+    .timer-box {
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .timer-display {
+      font-size: 2.6rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+      color: var(--accent);
+      margin: 0.35rem 0 0.85rem 0;
+    }
+    .timer-controls { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+
+    /* Executive Report Output */
+    .report-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+      white-space: pre-wrap;
+      color: #e2e8f0;
+      min-height: 170px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      padding: 1.5rem;
+    }
+    .modal h3 { margin-bottom: 0.35rem; }
+    .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; }
+
+    @media print {
+      body { background: #ffffff; color: #0f172a; }
+      .topbar, .no-print, button, .tabs { display: none !important; }
+      .panel, .stat-card, .item-card, .report-preview {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .workspace-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar no-print">
+    <div class="brand">
+      💼 OFIS <span>DESKPAL</span>
+      <span class="pill">v1.0.0 STANDALONE</span>
+      <span class="pill" id="session-badge" style="color:#34d399; border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.12);">Workspace Lead • Operations</span>
+    </div>
+    <div class="nav-actions">
+      <a id="custom-hub-link" class="btn-link" href="#" target="_blank" rel="noopener" style="display:none;">My Hub ↗</a>
+      <button onclick="openCredentialsModal()">⚙️ Workspace Credentials</button>
+      <button onclick="exportBackupJSON()">⬇ Export JSON</button>
+      <button onclick="document.getElementById('import-json').click()">⬆ Import JSON</button>
+      <input type="file" id="import-json" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
+      <button class="btn-primary" onclick="window.print()">🖨 Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live Telemetry -->
+    <section class="telemetry">
+      <div class="stat-card">
+        <div class="stat-label">Active SOPs &amp; Docs</div>
+        <div class="stat-val" id="stat-docs">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Meeting Agendas &amp; Decks</div>
+        <div class="stat-val" id="stat-meetings">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Deep Work Focus Logged</div>
+        <div class="stat-val" id="stat-focus">0m</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Storage Posture</div>
+        <div class="stat-val" style="font-size:1.1rem; color:#34d399; padding-top:0.35rem;">100% Local Isolated</div>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- Left Column: Multi-Mode Executive & IT Builder -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>1. Executive &amp; IT Operations Builder</h2>
+          <button class="btn-green no-print" onclick="exportItemsCSV()">Export CSV</button>
+        </div>
+
+        <div class="tabs no-print">
+          <button class="tab-btn active" data-tab="sop" onclick="switchTab('sop')">📄 SOP / RCA Doc</button>
+          <button class="tab-btn" data-tab="meeting" onclick="switchTab('meeting')">📅 Meeting Prep</button>
+          <button class="tab-btn" data-tab="deck" onclick="switchTab('deck')">📊 Deck Outline</button>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="doc-title" id="label-title">SOP / Incident Title</label>
+            <input type="text" id="doc-title" placeholder="e.g., POS Database Recovery & Failover SOP" />
+          </div>
+          <div class="field">
+            <label for="doc-priority">Priority / Classification</label>
+            <select id="doc-priority">
+              <option value="P1 / Executive">P1 / Executive</option>
+              <option value="P2 / Operations" selected>P2 / Operations</option>
+              <option value="Standard / Routine">Standard / Routine</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="doc-owner">Stakeholders / Attendees / Target Audience</label>
+          <input type="text" id="doc-owner" placeholder="e.g., NOC Tier 2 Engineering, Store Operations Leads" />
+        </div>
+
+        <div class="field">
+          <label for="doc-notes" id="label-notes">Action Steps / Agenda Items / Slide Beats</label>
+          <textarea id="doc-notes" placeholder="1. Verify service health & database integrity&#10;2. Execute failover script & validate SLA telemetry&#10;3. Document Root Cause Analysis (RCA) & workaround"></textarea>
+        </div>
+
+        <div class="no-print" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn-primary" onclick="saveWorkspaceItem()">+ Save to Workspace</button>
+          <button onclick="loadTemplatePreset()">Load Sample Template</button>
+        </div>
+
+        <div class="item-list" id="workspace-items"></div>
+      </section>
+
+      <!-- Right Column: Deep Work Focus Timer & Executive Status Report -->
+      <section style="display:flex; flex-direction:column; gap:1.25rem;">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>2. Deep Work Focus Sprint</h2>
+            <div class="no-print" style="display:flex; gap:0.35rem;">
+              <button onclick="setTimerMinutes(25)">25m</button>
+              <button onclick="setTimerMinutes(45)">45m</button>
+              <button onclick="setTimerMinutes(60)">60m</button>
+            </div>
+          </div>
+
+          <div class="timer-box">
+            <div style="font-size:0.8rem; color:var(--muted);" id="timer-status">Ready for Deep Work Block</div>
+            <div class="timer-display" id="timer-display">25:00</div>
+            <div class="timer-controls no-print">
+              <button class="btn-primary" onclick="startTimer()">▶ Start</button>
+              <button onclick="pauseTimer()">⏸ Pause</button>
+              <button onclick="resetTimer()">↺ Reset</button>
+              <button class="btn-green" onclick="completeFocusBlock()">✓ Log Sprint</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>3. One-Click Executive Status Report</h2>
+            <div class="no-print" style="display:flex; gap:0.4rem;">
+              <button onclick="generateExecutiveReport()">↻ Refresh</button>
+              <button class="btn-primary" onclick="copyExecutiveReport()">📋 Copy Brief</button>
+            </div>
+          </div>
+          <div class="report-preview" id="report-preview"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- White-Label Workspace Credentials Modal -->
+  <div class="modal-backdrop" id="cred-modal">
+    <div class="modal">
+      <h3>Workspace Credentials &amp; Identity</h3>
+      <p>Stored 100% locally in your browser under <code>ofisdeskpal_session_v1</code>. Leave Hub URL blank for standalone isolation.</p>
+      <div class="field">
+        <label for="cred-name">Display Name</label>
+        <input type="text" id="cred-name" placeholder="Workspace Lead" />
+      </div>
+      <div class="row-2">
+        <div class="field">
+          <label for="cred-dept">Department / Team</label>
+          <input type="text" id="cred-dept" placeholder="Operations" />
+        </div>
+        <div class="field">
+          <label for="cred-role">Role</label>
+          <select id="cred-role">
+            <option value="Executive Lead">Executive Lead</option>
+            <option value="IT Operations Manager">IT Operations Manager</option>
+            <option value="Service Desk / NOC Specialist">Service Desk / NOC Specialist</option>
+            <option value="Project Coordinator">Project Coordinator</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cred-hub">Optional External Hub URL (renders My Hub ↗ link)</label>
+        <input type="url" id="cred-hub" placeholder="https://example.com" />
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-top:1rem;">
+        <button onclick="resetCredentials()">Reset to Neutral Default</button>
+        <div style="display:flex; gap:0.5rem;">
+          <button onclick="closeCredentialsModal()">Cancel</button>
+          <button class="btn-primary" onclick="saveCredentials()">Save Credentials</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEYS = {
+      session: 'ofisdeskpal_session_v1',
+      items: 'ofisdeskpal_items_v1',
+      focus: 'ofisdeskpal_focus_v1'
+    };
+
+    const DEFAULT_SESSION = {
+      name: 'Workspace Lead',
+      dept: 'Operations',
+      role: 'Executive Lead',
+      hubUrl: ''
+    };
+
+    let activeTab = 'sop';
+    let timerSeconds = 25 * 60;
+    let selectedDurationMin = 25;
+    let timerInterval = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    function getSession() {
+      try {
+        return { ...DEFAULT_SESSION, ...JSON.parse(localStorage.getItem(KEYS.session) || '{}') };
+      } catch {
+        return { ...DEFAULT_SESSION };
+      }
+    }
+
+    function getItems() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(KEYS.items) || 'null');
+        if (Array.isArray(raw)) return raw;
+      } catch {}
+      const seed = [
+        {
+          id: 'ODP-101',
+          type: 'sop',
+          title: 'Incident Escalation & Root Cause Analysis (RCA) Runbook',
+          priority: 'P1 / Executive',
+          owner: 'Service Desk & Tier 2 NOC Engineering',
+          notes: '1. Triage severity & validate SLA clock.\n2. Isolate network vs. application database fault.\n3. Apply verified workaround & publish KB summary.',
+          createdAt: new Date().toISOString().slice(0, 10)
+        }
+      ];
+      localStorage.setItem(KEYS.items, JSON.stringify(seed));
+      return seed;
+    }
+
+    function getFocusMinutes() {
+      return parseInt(localStorage.getItem(KEYS.focus) || '0', 10) || 0;
+    }
+
+    function formatFocusTime(mins) {
+      if (mins < 60) return `${mins}m`;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return m ? `${h}h ${m}m` : `${h}h`;
+    }
+
+    function renderSession() {
+      const s = getSession();
+      document.getElementById('session-badge').textContent = `${s.name} • ${s.dept} (${s.role})`;
+      const hubLink = document.getElementById('custom-hub-link');
+      if (s.hubUrl && s.hubUrl.trim().startsWith('http')) {
+        hubLink.href = s.hubUrl.trim();
+        hubLink.style.display = 'inline-block';
+      } else {
+        hubLink.style.display = 'none';
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      const titleLabel = document.getElementById('label-title');
+      const notesLabel = document.getElementById('label-notes');
+      if (tab === 'sop') {
+        titleLabel.textContent = 'SOP / Incident Title';
+        notesLabel.textContent = 'Standard Operating Procedure / RCA Steps';
+      } else if (tab === 'meeting') {
+        titleLabel.textContent = 'Meeting Topic & Objective';
+        notesLabel.textContent = 'Timed Agenda & Key Decision Points';
+      } else {
+        titleLabel.textContent = 'Presentation Deck Title';
+        notesLabel.textContent = 'Slide-by-Slide Narrative & Takeaways';
+      }
+    }
+
+    function loadTemplatePreset() {
+      if (activeTab === 'sop') {
+        document.getElementById('doc-title').value = 'Service Continuity & Failover Verification SOP';
+        document.getElementById('doc-owner').value = 'IT Infrastructure & NOC Team';
+        document.getElementById('doc-notes').value = '1. Confirm primary circuit & backup WAN health.\n2. Verify Active Directory & database replication.\n3. Sign off readiness checklist before maintenance window.';
+      } else if (activeTab === 'meeting') {
+        document.getElementById('doc-title').value = 'Weekly Operations & SLA Review Sync';
+        document.getElementById('doc-owner').value = 'Department Leads & Incident Managers';
+        document.getElementById('doc-notes').value = '00-05m: SLA & Incident Metrics Recap\n05-15m: Open Escalations & Blockers\n15-25m: Upcoming Rollouts & Action Owners';
+      } else {
+        document.getElementById('doc-title').value = 'Quarterly Operational Efficiency Briefing';
+        document.getElementById('doc-owner').value = 'Executive Leadership';
+        document.getElementById('doc-notes').value = 'Slide 1: Executive Summary & KPI Wins\nSlide 2: Incident Reduction & Automation Impact\nSlide 3: Next-Quarter Roadmap & Resource Plan';
+      }
+      showToast('Template loaded into builder');
+    }
+
+    function saveWorkspaceItem() {
+      const title = document.getElementById('doc-title').value.trim();
+      if (!title) { showToast('Please enter a title first'); return; }
+      const items = getItems();
+      items.unshift({
+        id: 'ODP-' + (100 + items.length + 1),
+        type: activeTab,
+        title,
+        priority: document.getElementById('doc-priority').value,
+        owner: document.getElementById('doc-owner').value.trim() || 'Operations Team',
+        notes: document.getElementById('doc-notes').value.trim(),
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
+      localStorage.setItem(KEYS.items, JSON.stringify(items));
+      document.getElementById('doc-title').value = '';
+      document.getElementById('doc-notes').value = '';
+      renderAll();
+      showToast('Saved to Ofis DeskPal workspace');
+    }
+
+    function deleteItem(id) {
+      const filtered = getItems().filter(i => i.id !== id);
+      localStorage.setItem(KEYS.items, JSON.stringify(filtered));
+      renderAll();
+      showToast('Item removed');
+    }
+
+    function renderItems() {
+      const items = getItems();
+      const list = document.getElementById('workspace-items');
+      list.innerHTML = items.map(item => `
+        <div class="item-card">
+          <div>
+            <div class="item-meta">${item.id} • ${item.type.toUpperCase()} • ${item.priority} • ${item.createdAt}</div>
+            <div class="item-title">${escapeHtml(item.title)}</div>
+            <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:0.35rem;">Stakeholders: ${escapeHtml(item.owner)}</div>
+            <div class="item-body">${escapeHtml(item.notes)}</div>
+          </div>
+          <button class="no-print" onclick="deleteItem('${item.id}')" title="Delete">✕</button>
+        </div>
+      `).join('');
+
+      document.getElementById('stat-docs').textContent = items.filter(i => i.type === 'sop').length;
+      document.getElementById('stat-meetings').textContent = items.filter(i => i.type !== 'sop').length;
+      document.getElementById('stat-focus').textContent = formatFocusTime(getFocusMinutes());
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    /* Deep Work Timer */
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }
+
+    function setTimerMinutes(mins) {
+      pauseTimer();
+      selectedDurationMin = mins;
+      timerSeconds = mins * 60;
+      document.getElementById('timer-status').textContent = `Configured for ${mins}m Deep Work Sprint`;
+      updateTimerUI();
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      document.getElementById('timer-status').textContent = 'Deep Work Sprint in Progress...';
+      timerInterval = setInterval(() => {
+        if (timerSeconds > 0) {
+          timerSeconds--;
+          updateTimerUI();
+        } else {
+          completeFocusBlock();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timer-status').textContent = 'Sprint Paused';
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerSeconds = selectedDurationMin * 60;
+      document.getElementById('timer-status').textContent = 'Ready for Deep Work Block';
+      updateTimerUI();
+    }
+
+    function completeFocusBlock() {
+      pauseTimer();
+      const total = getFocusMinutes() + selectedDurationMin;
+      localStorage.setItem(KEYS.focus, String(total));
+      timerSeconds = selectedDurationMin * 60;
+      updateTimerUI();
+      renderAll();
+      showToast(`Logged +${selectedDurationMin}m Deep Work block!`);
+    }
+
+    /* Executive Status Report */
+    function generateExecutiveReport() {
+      const s = getSession();
+      const items = getItems();
+      const focus = formatFocusTime(getFocusMinutes());
+      const date = new Date().toISOString().slice(0, 10);
+      const lines = [
+        `EXECUTIVE & OPERATIONS STATUS BRIEF — ${date}`,
+        `Prepared By: ${s.name} | ${s.role} (${s.dept})`,
+        `Deep Work Focus Logged: ${focus} | Total Deliverables: ${items.length}`,
+        `------------------------------------------------------------`,
+        ...items.map(i => `[${i.id}] (${i.type.toUpperCase()} | ${i.priority}) ${i.title}\n   Stakeholders: ${i.owner}\n   Notes: ${i.notes.replace(/\n/g, ' / ')}`)
+      ];
+      document.getElementById('report-preview').textContent = lines.join('\n\n');
+    }
+
+    function copyExecutiveReport() {
+      const text = document.getElementById('report-preview').textContent;
+      navigator.clipboard.writeText(text).then(() => showToast('Executive Status Brief copied!'));
+    }
+
+    /* JSON Backup & CSV Export */
+    function exportBackupJSON() {
+      const payload = {
+        app: 'ofisdesk-pal',
+        version: '1.0.0',
+        exportedAt: new Date().toISOString(),
+        session: getSession(),
+        items: getItems(),
+        focusMinutes: getFocusMinutes()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ofisdeskpal-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      showToast('JSON backup exported');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.items)) throw new Error('Invalid schema');
+          localStorage.setItem(KEYS.items, JSON.stringify(parsed.items));
+          if (parsed.session) localStorage.setItem(KEYS.session, JSON.stringify(parsed.session));
+          if (typeof parsed.focusMinutes === 'number') localStorage.setItem(KEYS.focus, String(parsed.focusMinutes));
+          renderAll();
+          showToast('Workspace backup restored!');
+        } catch {
+          showToast('Invalid Ofis DeskPal JSON file');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function exportItemsCSV() {
+      const items = getItems();
+      const rows = [['ID', 'Type', 'Priority', 'Title', 'Stakeholders', 'Date', 'Notes']];
+      items.forEach(i => rows.push([i.id, i.type, i.priority, i.title, i.owner, i.createdAt, i.notes.replace(/\n/g, ' | ')]));
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = `ofisdeskpal-deliverables-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      showToast('CSV exported');
+    }
+
+    /* Credentials Modal */
+    function openCredentialsModal() {
+      const s = getSession();
+      document.getElementById('cred-name').value = s.name;
+      document.getElementById('cred-dept').value = s.dept;
+      document.getElementById('cred-role').value = s.role;
+      document.getElementById('cred-hub').value = s.hubUrl || '';
+      document.getElementById('cred-modal').classList.add('open');
+    }
+
+    function closeCredentialsModal() {
+      document.getElementById('cred-modal').classList.remove('open');
+    }
+
+    function saveCredentials() {
+      const next = {
+        name: document.getElementById('cred-name').value.trim() || DEFAULT_SESSION.name,
+        dept: document.getElementById('cred-dept').value.trim() || DEFAULT_SESSION.dept,
+        role: document.getElementById('cred-role').value,
+        hubUrl: document.getElementById('cred-hub').value.trim()
+      };
+      localStorage.setItem(KEYS.session, JSON.stringify(next));
+      closeCredentialsModal();
+      renderAll();
+      showToast('Workspace credentials updated');
+    }
+
+    function resetCredentials() {
+      localStorage.setItem(KEYS.session, JSON.stringify(DEFAULT_SESSION));
+      openCredentialsModal();
+      renderAll();
+      showToast('Reset to neutral default');
+    }
+
+    function renderAll() {
+      renderSession();
+      renderItems();
+      generateExecutiveReport();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
