@@ -1,0 +1,4 @@
+/launch       /launch.html                                        200
+/go/li        /launch.html?utm_source=linkedin&utm_medium=social  302
+/go/x         /launch.html?utm_source=x&utm_medium=social         302
+/go/yt        /launch.html?utm_source=youtube&utm_medium=video    302
