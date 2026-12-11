@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ofis DeskPal v1.2.0 — Offline Executive &amp; IT Operations Workspace</title>
-  <meta name="description" content="Zero-server offline PWA for SOP &amp; RCA runbooks, Meeting Prep, Deck outlines, Deep Work sprints, QR #import= mobile handoff, and client-side Tesseract.js OCR." />
+  <title>Ofis DeskPal v1.2.1 — Everyday Office, Student &amp; Operations Workspace</title>
+  <meta name="description" content="Zero-server offline PWA for everyday office tasks, student homework &amp; project scheduling, meeting agendas, focus sprints, QR #import= handoff, and client-side OCR across laptops, tablets, and phones." />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
 
   <!-- Open Graph & Twitter Card Meta Tags -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Ofis DeskPal" />
-  <meta property="og:title" content="Ofis DeskPal v1.2.0 — Executive &amp; IT Operations Productivity Workspace" />
-  <meta property="og:description" content="Zero-server offline PWA with SOP/RCA runbooks, Meeting Prep, Deep Work sprints, jsQR #import= mobile handoff, and Tesseract.js OCR—100% locally in your browser." />
+  <meta property="og:title" content="Ofis DeskPal — Everyday Office, Student &amp; Operations Workspace" />
+  <meta property="og:description" content="Plan daily office work, schedule student homework &amp; group projects, run focus sprints, scan notes with OCR, and transfer across laptop, tablet, or phone via QR—100% offline." />
   <meta property="og:url" content="https://ofisdesk-pal.pages.dev/" />
   <meta property="og:image" content="https://ofisdesk-pal.pages.dev/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Ofis DeskPal v1.2.0 — Executive &amp; IT Operations Productivity Workspace" />
-  <meta name="twitter:description" content="Zero-server offline PWA with SOP/RCA runbooks, QR #import= mobile handoff, and client-side Tesseract.js OCR." />
+  <meta name="twitter:title" content="Ofis DeskPal — Everyday Office, Student &amp; Operations Workspace" />
+  <meta name="twitter:description" content="Zero-server offline PWA for office professionals, students, and operations teams on laptop, tablet, or phone." />
   <meta name="twitter:image" content="https://ofisdesk-pal.pages.dev/og-preview.png" />
 
   <!-- Open-Source Client-Side Libraries (Apache-2.0) -->
@@ -36,7 +36,7 @@
       --accent-dark: #0284c7;
       --green: #10b981;
       --amber: #f59e0b;
-      --red: #ef4444;
+      --purple: #a78bfa;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -44,35 +44,36 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
     }
     .topbar {
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.95);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 0.85rem 1.5rem;
+      padding: 0.75rem 1.25rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.65rem;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.5rem;
       font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: 0.4px;
+      font-size: 1.12rem;
+      letter-spacing: 0.3px;
       flex-wrap: wrap;
     }
     .brand span { color: var(--accent); }
     .pill {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 0.2rem 0.6rem;
+      padding: 0.2rem 0.55rem;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.14);
       color: var(--accent);
@@ -91,23 +92,29 @@
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
       flex-wrap: wrap;
     }
     button, .btn-link {
       font-family: inherit;
       font-size: 0.82rem;
       font-weight: 600;
-      padding: 0.46rem 0.85rem;
+      min-height: 38px;
+      padding: 0.45rem 0.82rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
       cursor: pointer;
       text-decoration: none;
-      transition: border-color 0.15s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
     }
     button:hover, .btn-link:hover { border-color: var(--accent); }
+    button:active { transform: scale(0.98); }
     .btn-primary {
       background: var(--accent);
       color: #082f49;
@@ -125,25 +132,61 @@
       color: #fbbf24;
       border-color: rgba(245, 158, 11, 0.4);
     }
+    .btn-help {
+      background: rgba(167, 139, 250, 0.18);
+      color: #ddd6fe;
+      border-color: rgba(167, 139, 250, 0.5);
+      font-weight: 700;
+    }
     .container {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 1.5rem;
+      padding: 1.25rem;
     }
+
+    /* Guided Quick-Start Banner */
+    .guide-banner {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(167, 139, 250, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+    .guide-banner-text h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 0.2rem;
+    }
+    .guide-banner-text p {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .quick-role-pills {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
     .telemetry {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 0.9rem;
-      margin-bottom: 1.5rem;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.35rem;
     }
     .stat-card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1rem 1.15rem;
+      padding: 0.95rem 1.1rem;
     }
-    .stat-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .stat-val { font-size: 1.45rem; font-weight: 800; margin-top: 0.2rem; color: var(--text); }
+    .stat-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-val { font-size: 1.4rem; font-weight: 800; margin-top: 0.15rem; color: var(--text); }
+
     .workspace-grid {
       display: grid;
       grid-template-columns: 1.18fr 0.82fr;
@@ -157,24 +200,37 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 1.35rem;
+      padding: 1.25rem;
     }
     .panel-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 1rem;
+      margin-bottom: 0.9rem;
       padding-bottom: 0.65rem;
       border-bottom: 1px solid var(--border);
       gap: 0.5rem;
       flex-wrap: wrap;
     }
-    .panel-header h2 { font-size: 1.04rem; }
+    .panel-header h2 { font-size: 1.02rem; }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #082f49;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-right: 0.35rem;
+    }
     .tabs {
       display: flex;
       gap: 0.45rem;
       flex-wrap: wrap;
-      margin-bottom: 1rem;
+      margin-bottom: 0.95rem;
     }
     .tab-btn {
       background: transparent;
@@ -187,25 +243,39 @@
       border-color: var(--accent);
     }
     .field { margin-bottom: 0.85rem; }
-    label { display: block; font-size: 0.79rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
-    input[type="text"], input[type="url"], input[type="number"], select, textarea {
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
+    input[type="text"], input[type="url"], input[type="date"], input[type="number"], select, textarea {
       width: 100%;
+      min-height: 40px;
       padding: 0.55rem 0.75rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
-    textarea { min-height: 96px; resize: vertical; }
+    textarea { min-height: 98px; resize: vertical; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
     .row-3 { display: grid; grid-template-columns: 1.2fr 0.9fr 0.9fr; gap: 0.6rem; }
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .row-2, .row-3 { grid-template-columns: 1fr; }
+      .topbar { padding: 0.65rem 0.9rem; }
+      .container { padding: 0.9rem; }
     }
+
+    .next-step-hint {
+      margin-top: 0.85rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      font-size: 0.8rem;
+      color: #a7f3d0;
+    }
+
     .filter-bar {
-      margin-top: 1.15rem;
+      margin-top: 1.1rem;
       padding-top: 0.9rem;
       border-top: 1px solid var(--border);
     }
@@ -220,18 +290,26 @@
       align-items: flex-start;
       gap: 0.75rem;
     }
-    .item-meta { font-size: 0.74rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .item-card.done {
+      opacity: 0.65;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .item-card.done .item-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .item-meta { font-size: 0.73rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
     .item-title { font-weight: 700; font-size: 0.96rem; margin: 0.15rem 0; }
     .item-body { font-size: 0.84rem; color: var(--muted); white-space: pre-wrap; }
-    .item-actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
-    .item-actions button { padding: 0.32rem 0.55rem; font-size: 0.76rem; }
+    .item-actions { display: flex; gap: 0.35rem; flex-shrink: 0; flex-wrap: wrap; }
+    .item-actions button { min-height: 32px; padding: 0.28rem 0.55rem; font-size: 0.76rem; }
+
     .timer-box {
       text-align: center;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1.2rem;
-      margin-bottom: 0.5rem;
+      padding: 1.15rem;
     }
     .timer-display {
       font-size: 2.5rem;
@@ -239,27 +317,29 @@
       font-variant-numeric: tabular-nums;
       letter-spacing: 1px;
       color: var(--accent);
-      margin: 0.35rem 0 0.85rem 0;
+      margin: 0.3rem 0 0.8rem 0;
     }
     .timer-controls { display: flex; justify-content: center; gap: 0.45rem; flex-wrap: wrap; }
+
     .report-preview {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 1rem;
+      padding: 0.95rem;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
       font-size: 0.8rem;
       white-space: pre-wrap;
       color: #e2e8f0;
-      min-height: 170px;
-      max-height: 280px;
+      min-height: 165px;
+      max-height: 275px;
       overflow-y: auto;
     }
+
     .ocr-box {
       background: var(--card);
       border: 1px dashed var(--border);
       border-radius: 10px;
-      padding: 0.95rem;
+      padding: 0.9rem;
       margin-bottom: 0.85rem;
     }
     .progress-track {
@@ -268,7 +348,7 @@
       background: var(--bg);
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 0.55rem;
+      margin-top: 0.5rem;
       border: 1px solid var(--border);
     }
     .progress-fill {
@@ -297,16 +377,18 @@
     }
     #qr-video {
       width: 100%;
-      max-height: 230px;
+      max-height: 220px;
       border-radius: 10px;
       background: #000;
       display: none;
     }
+
+    /* Modals & Help Cards */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.84);
+      background: rgba(2, 6, 23, 0.85);
       z-index: 100;
       align-items: center;
       justify-content: center;
@@ -318,14 +400,38 @@
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      max-width: 540px;
+      max-width: 620px;
       width: 100%;
-      padding: 1.5rem;
+      padding: 1.4rem;
       max-height: 92vh;
       overflow-y: auto;
     }
-    .modal h3 { margin-bottom: 0.35rem; }
-    .modal p { font-size: 0.84rem; color: var(--muted); margin-bottom: 0.9rem; }
+    .modal h3 { margin-bottom: 0.35rem; font-size: 1.15rem; }
+    .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.85rem; }
+    .help-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.75rem;
+      margin: 0.85rem 0;
+    }
+    .help-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+    }
+    .help-card h4 {
+      font-size: 0.88rem;
+      color: var(--accent);
+      margin-bottom: 0.3rem;
+    }
+    .help-card p, .help-card li {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-bottom: 0.25rem;
+    }
+    .help-card ul { padding-left: 1.1rem; }
+
     .plugin-slot {
       margin-top: 1rem;
       padding-top: 0.85rem;
@@ -349,7 +455,7 @@
     .toast.show { opacity: 1; }
     .ecosystem-footer {
       border-top: 1px solid var(--border);
-      padding: 1.1rem 1.5rem;
+      padding: 1.1rem 1.25rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -361,7 +467,7 @@
     }
     @media print {
       body { background: #ffffff; color: #0f172a; }
-      .topbar, .no-print, button, .tabs, .ecosystem-footer { display: none !important; }
+      .topbar, .no-print, button, .tabs, .ecosystem-footer, .guide-banner, .next-step-hint { display: none !important; }
       .panel, .stat-card, .item-card, .report-preview {
         background: #ffffff !important;
         color: #0f172a !important;
@@ -375,15 +481,16 @@
   <header class="topbar no-print">
     <div class="brand">
       💼 OFIS <span>DESKPAL</span>
-      <span class="pill">v1.2.0 OFFLINE PWA</span>
-      <span class="pill pill-green" id="session-badge">Workspace Lead • Operations</span>
+      <span class="pill">v1.2.1 OFFLINE PWA</span>
+      <span class="pill pill-green" id="session-badge">Workspace Lead • Office &amp; Ops</span>
       <span class="pill pill-amber" id="offline-badge">⚡ Ready Offline</span>
     </div>
     <div class="nav-actions">
       <a id="custom-hub-link" class="btn-link" href="#" target="_blank" rel="noopener" style="display:none;">My Hub ↗</a>
+      <button class="btn-help" onclick="openHelpModal()">❓ How-To / Help</button>
       <button class="btn-amber" onclick="openOcrModal()">📷 Scan OCR</button>
       <button class="btn-green" onclick="openQrModal()">📱 QR Handoff</button>
-      <button onclick="openCredentialsModal()">⚙️ Credentials</button>
+      <button onclick="openCredentialsModal()">⚙️ Profile</button>
       <button onclick="exportBackupJSON()">⬇ JSON</button>
       <button onclick="document.getElementById('import-json').click()">⬆ Import</button>
       <input type="file" id="import-json" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
@@ -392,97 +499,124 @@
   </header>
 
   <main class="container">
+    <!-- Beginner-Friendly Quick-Start & Persona Strip -->
+    <section class="guide-banner no-print">
+      <div class="guide-banner-text">
+        <h1>Your All-in-One Desk for Office Work, Student Projects &amp; Daily Focus</h1>
+        <p>Works offline on laptops, tablets, and phones—zero sign-up required. Pick a quick starter below or tap <strong>❓ How-To / Help</strong> for a 60-second tour.</p>
+      </div>
+      <div class="quick-role-pills">
+        <button onclick="applyQuickStart('office')">🏢 Office Daily Tasks</button>
+        <button onclick="applyQuickStart('student_hw')">🎓 Student Homework Plan</button>
+        <button onclick="applyQuickStart('student_group')">📚 Group Project Schedule</button>
+        <button onclick="applyQuickStart('rca')">🛠️ IT / Ops Runbook</button>
+        <button class="btn-help" onclick="openHelpModal()">❓ Guide</button>
+      </div>
+    </section>
+
     <section class="telemetry">
       <div class="stat-card">
-        <div class="stat-label">Active SOPs &amp; Docs</div>
+        <div class="stat-label">Tasks, Notes &amp; SOPs</div>
         <div class="stat-val" id="stat-docs">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Meeting Agendas &amp; Decks</div>
+        <div class="stat-label">Schedules, Meetings &amp; Decks</div>
         <div class="stat-val" id="stat-meetings">0</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Deep Work Focus Logged</div>
+        <div class="stat-label">Focus Time Completed</div>
         <div class="stat-val" id="stat-focus">0m</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Storage &amp; Plugin Bus</div>
-        <div class="stat-val" id="stat-storage" style="font-size:1.05rem; color:#34d399; padding-top:0.35rem;">100% Local • 0 Plugins</div>
+        <div class="stat-label">Device &amp; Privacy Status</div>
+        <div class="stat-val" id="stat-storage" style="font-size:1.02rem; color:#34d399; padding-top:0.35rem;">100% Local • 0 Plugins</div>
       </div>
     </section>
 
     <div class="workspace-grid">
-      <!-- Left Column: Multi-Mode Executive & IT Builder + Live Filter -->
+      <!-- Left Column: Guided Planner & Builder -->
       <section class="panel">
         <div class="panel-header">
-          <h2>1. Executive &amp; IT Operations Builder</h2>
+          <h2><span class="step-badge">1</span> Create Task, Homework, Schedule or SOP</h2>
           <div class="no-print" style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-            <select id="preset-select" style="width:auto; padding:0.4rem 0.6rem; font-size:0.8rem;">
-              <option value="rca">Preset: Incident RCA Runbook</option>
-              <option value="change">Preset: Change Maintenance Window</option>
-              <option value="sla">Preset: SLA Escalation Matrix</option>
-              <option value="weekly">Preset: Weekly Operations Sync</option>
-              <option value="qbr">Preset: QBR Executive Deck</option>
+            <select id="preset-select" style="width:auto; min-height:36px; padding:0.35rem 0.6rem; font-size:0.8rem;">
+              <option value="office">Office: Daily Task &amp; Follow-Up Tracker</option>
+              <option value="student_hw">Student: Homework &amp; Exam Study Plan</option>
+              <option value="student_group">Student: Group Project Milestones</option>
+              <option value="weekly">Office / Class: Weekly Schedule &amp; Agenda</option>
+              <option value="qbr">Presentation: Project / Executive Deck</option>
+              <option value="rca">IT Ops: Incident RCA Runbook</option>
+              <option value="change">IT Ops: Maintenance Window Checklist</option>
             </select>
-            <button onclick="loadSelectedPreset()">Load Preset</button>
+            <button onclick="loadSelectedPreset()">Fill Template</button>
             <button class="btn-green" onclick="exportItemsCSV()">Export CSV</button>
           </div>
         </div>
 
         <div class="tabs no-print">
-          <button class="tab-btn active" data-tab="sop" onclick="switchTab('sop')">📄 SOP / RCA Doc</button>
-          <button class="tab-btn" data-tab="meeting" onclick="switchTab('meeting')">📅 Meeting Prep</button>
-          <button class="tab-btn" data-tab="deck" onclick="switchTab('deck')">📊 Deck Outline</button>
+          <button class="tab-btn active" data-tab="sop" onclick="switchTab('sop')">📄 Tasks / Homework / SOP</button>
+          <button class="tab-btn" data-tab="meeting" onclick="switchTab('meeting')">📅 Schedule / Meeting</button>
+          <button class="tab-btn" data-tab="deck" onclick="switchTab('deck')">📊 Project / Deck Outline</button>
         </div>
 
         <input type="hidden" id="editing-id" value="" />
 
         <div class="row-2">
           <div class="field">
-            <label for="doc-title" id="label-title">SOP / Incident Title</label>
-            <input type="text" id="doc-title" placeholder="e.g., POS Database Recovery &amp; Failover SOP" />
+            <label for="doc-title" id="label-title">Task, Assignment, or Document Title</label>
+            <input type="text" id="doc-title" placeholder="e.g., Chapter 5 Biology Lab Report or Q3 Client Follow-Ups" />
           </div>
           <div class="field">
-            <label for="doc-priority">Priority / Classification</label>
+            <label for="doc-priority">Urgency / Priority</label>
             <select id="doc-priority">
-              <option value="P1 / Executive">P1 / Executive</option>
-              <option value="P2 / Operations" selected>P2 / Operations</option>
-              <option value="Standard / Routine">Standard / Routine</option>
+              <option value="High / Due Soon">High / Due Soon (P1)</option>
+              <option value="Normal / Active" selected>Normal / Active (P2)</option>
+              <option value="Routine / Backlog">Routine / Backlog</option>
             </select>
           </div>
         </div>
 
-        <div class="field">
-          <label for="doc-owner">Stakeholders / Attendees / Target Audience</label>
-          <input type="text" id="doc-owner" placeholder="e.g., NOC Tier 2 Engineering, Store Operations Leads" />
+        <div class="row-2">
+          <div class="field">
+            <label for="doc-owner" id="label-owner">Course, Team, or People Involved</label>
+            <input type="text" id="doc-owner" placeholder="e.g., Marketing Team, CS-101 Study Group, or Self" />
+          </div>
+          <div class="field">
+            <label for="doc-due">Target Due Date (Optional)</label>
+            <input type="date" id="doc-due" />
+          </div>
         </div>
 
         <div class="field">
-          <label for="doc-notes" id="label-notes">Standard Operating Procedure / RCA Steps</label>
-          <textarea id="doc-notes" placeholder="1. Verify service health &amp; database integrity&#10;2. Execute failover script &amp; validate SLA telemetry&#10;3. Document Root Cause Analysis (RCA) &amp; workaround"></textarea>
+          <label for="doc-notes" id="label-notes">Checklist Steps, Study Beats, or Notes</label>
+          <textarea id="doc-notes" placeholder="1. Gather notes or scan whiteboard/handout with Scan OCR&#10;2. Complete main draft during a 25-minute Focus Sprint&#10;3. Review, check off done, or send to phone via QR Handoff"></textarea>
         </div>
 
         <div class="no-print" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-          <button class="btn-primary" id="save-btn" onclick="saveWorkspaceItem()">+ Save to Workspace</button>
+          <button class="btn-primary" id="save-btn" onclick="saveWorkspaceItem()">+ Save to My List</button>
           <button id="cancel-edit-btn" onclick="cancelEdit()" style="display:none;">Cancel Edit</button>
-          <button class="btn-amber" onclick="openOcrModal()">📷 OCR Into Notes</button>
+          <button class="btn-amber" onclick="openOcrModal()">📷 Scan Photo / Notes (OCR)</button>
+        </div>
+
+        <div class="next-step-hint no-print" id="next-step-hint">
+          💡 <strong>What to do next:</strong> Type a title above (or click <strong>Fill Template</strong>), tap <strong>+ Save to My List</strong>, then start a <strong>25m Focus Sprint</strong> on the right!
         </div>
 
         <!-- Live Search & Filter Bar -->
         <div class="filter-bar no-print">
           <div class="row-3">
-            <input type="text" id="search-input" placeholder="🔍 Search title, owner, or notes..." oninput="renderItems()" />
+            <input type="text" id="search-input" placeholder="🔍 Search tasks, classes, or notes..." oninput="renderItems()" />
             <select id="filter-type" onchange="renderItems()">
-              <option value="all">All Types</option>
-              <option value="sop">SOP / RCA</option>
-              <option value="meeting">Meeting Prep</option>
-              <option value="deck">Deck Outline</option>
+              <option value="all">All Categories</option>
+              <option value="sop">Tasks / Homework / SOP</option>
+              <option value="meeting">Schedules / Meetings</option>
+              <option value="deck">Projects / Decks</option>
             </select>
             <select id="filter-priority" onchange="renderItems()">
-              <option value="all">All Priorities</option>
-              <option value="P1 / Executive">P1 / Executive</option>
-              <option value="P2 / Operations">P2 / Operations</option>
-              <option value="Standard / Routine">Standard / Routine</option>
+              <option value="all">All Urgencies</option>
+              <option value="High / Due Soon">High / Due Soon</option>
+              <option value="Normal / Active">Normal / Active</option>
+              <option value="Routine / Backlog">Routine / Backlog</option>
             </select>
           </div>
         </div>
@@ -490,37 +624,37 @@
         <div class="item-list" id="workspace-items"></div>
       </section>
 
-      <!-- Right Column: Deep Work Focus Timer, Executive Status Brief & Pro-Lab Plugin Slot -->
+      <!-- Right Column: Focus Timer, Summary Brief & Pro-Lab Plugin Slot -->
       <section style="display:flex; flex-direction:column; gap:1.25rem;">
         <div class="panel">
           <div class="panel-header">
-            <h2>2. Deep Work Focus Sprint</h2>
-            <div class="no-print" style="display:flex; gap:0.35rem; align-items:center;">
+            <h2><span class="step-badge">2</span> Study &amp; Deep Work Focus Timer</h2>
+            <div class="no-print" style="display:flex; gap:0.35rem; align-items:center; flex-wrap:wrap;">
               <button onclick="setTimerMinutes(25)">25m</button>
               <button onclick="setTimerMinutes(45)">45m</button>
               <button onclick="setTimerMinutes(60)">60m</button>
-              <input type="number" id="custom-mins" min="1" max="180" placeholder="Min" style="width:64px; padding:0.38rem 0.45rem;" onchange="if(this.value>0) setTimerMinutes(parseInt(this.value,10))" />
+              <input type="number" id="custom-mins" min="1" max="180" placeholder="Min" style="width:66px; min-height:36px; padding:0.35rem 0.45rem;" onchange="if(this.value>0) setTimerMinutes(parseInt(this.value,10))" />
             </div>
           </div>
           <div class="timer-box">
-            <div style="font-size:0.8rem; color:var(--muted);" id="timer-status">Ready for Deep Work Block</div>
+            <div style="font-size:0.8rem; color:var(--muted);" id="timer-status">Pick 25m for Pomodoro study or 45m for deep work</div>
             <div class="timer-display" id="timer-display">25:00</div>
             <div class="timer-controls no-print">
               <button class="btn-primary" onclick="startTimer()">▶ Start</button>
               <button onclick="pauseTimer()">⏸ Pause</button>
               <button onclick="resetTimer()">↺ Reset</button>
-              <button class="btn-green" onclick="completeFocusBlock()">✓ Log Sprint</button>
+              <button class="btn-green" onclick="completeFocusBlock()">✓ Log Done</button>
             </div>
           </div>
         </div>
 
         <div class="panel">
           <div class="panel-header">
-            <h2>3. One-Click Executive Status Brief</h2>
+            <h2><span class="step-badge">3</span> Shareable Summary &amp; Status Brief</h2>
             <div class="no-print" style="display:flex; gap:0.4rem; flex-wrap:wrap;">
               <button onclick="generateExecutiveReport()">↻ Refresh</button>
               <button class="btn-primary" onclick="copyExecutiveReport()">📋 Copy</button>
-              <button class="btn-green" onclick="openQrModal('brief')">📱 QR Send</button>
+              <button class="btn-green" onclick="openQrModal('brief')">📱 QR to Phone</button>
             </div>
           </div>
           <div class="report-preview" id="report-preview"></div>
@@ -532,42 +666,100 @@
     </div>
   </main>
 
-  <!-- Modal 1: Workspace Credentials & Plugin Registry -->
+  <!-- Modal 0: Interactive How-To / Help Guide (Modeled on SiTa) -->
+  <div class="modal-backdrop" id="help-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.4rem;">
+        <h3>❓ How to Use Ofis DeskPal (60-Second Guide)</h3>
+        <span class="pill pill-green">Works 100% Offline</span>
+      </div>
+      <p><strong>Ofis DeskPal</strong> is your personal, no-login planner and workspace. Everything saves privately right inside your browser on your laptop, tablet, or phone.</p>
+
+      <div class="help-grid">
+        <div class="help-card">
+          <h4>1️⃣ Add Your Work or Homework</h4>
+          <ul>
+            <li>Pick a tab: <strong>Tasks / Homework / SOP</strong>, <strong>Schedule / Meeting</strong>, or <strong>Project / Deck</strong>.</li>
+            <li>Not sure where to start? Click <strong>Fill Template</strong> to load a ready-made checklist.</li>
+            <li>Tap <strong>+ Save to My List</strong>, check off (<strong>✓</strong>) finished items, or download any item as a <strong>.md</strong> file.</li>
+          </ul>
+        </div>
+
+        <div class="help-card">
+          <h4>2️⃣ Stay Focused with Sprints</h4>
+          <ul>
+            <li>Use <strong>25m</strong> (classic Pomodoro study/task burst), <strong>45m</strong>, or <strong>60m</strong>—or type any custom minutes.</li>
+            <li>A gentle chime plays when time is up and adds your minutes to <strong>Focus Time Completed</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="help-card">
+          <h4>3️⃣ Switch Between Laptop, Tablet &amp; Phone</h4>
+          <ul>
+            <li><strong>📱 QR Handoff:</strong> Click <strong>QR Handoff</strong> on your laptop and scan the code with your phone/tablet camera to copy your list over with zero cloud accounts!</li>
+            <li><strong>📷 Scan OCR:</strong> Snap a photo of a classroom whiteboard, handout, business card, or receipt to turn it into editable text offline.</li>
+          </ul>
+        </div>
+
+        <div class="help-card">
+          <h4>4️⃣ Install as an App &amp; Back Up</h4>
+          <ul>
+            <li><strong>Install Offline:</strong> In Chrome/Edge click the <strong>Install</strong> icon in the address bar; on iPhone/iPad Safari tap <strong>Share → Add to Home Screen</strong>.</li>
+            <li><strong>Safe Backups:</strong> Click <strong>⬇ JSON</strong> anytime to save a backup file you can restore on any device with <strong>⬆ Import</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid var(--border);">
+        <label style="display:inline-flex; align-items:center; gap:0.4rem; margin:0; cursor:pointer; font-size:0.8rem;">
+          <input type="checkbox" id="dont-show-help" checked style="width:auto; min-height:auto;" />
+          Don't pop up automatically on next visit
+        </label>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn-green" onclick="dismissHelpModal(); applyQuickStart('student_hw');">Try Student Sample</button>
+          <button class="btn-primary" onclick="dismissHelpModal()">Got It — Let's Start!</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 1: Workspace Profile & Credentials -->
   <div class="modal-backdrop" id="cred-modal">
     <div class="modal">
-      <h3>Workspace Credentials &amp; Identity</h3>
-      <p>Stored 100% locally in your browser under <code>ofisdeskpal_session_v1</code>. Leave Hub URL blank for standalone isolation.</p>
+      <h3>⚙️ Workspace Profile &amp; Persona</h3>
+      <p>Personalize your header badge and summary signature. Stored 100% locally in your browser under <code>ofisdeskpal_session_v1</code>.</p>
       <div class="field">
-        <label for="cred-name">Display Name</label>
+        <label for="cred-name">Your Name or Nickname</label>
         <input type="text" id="cred-name" placeholder="Workspace Lead" />
       </div>
       <div class="row-2">
         <div class="field">
-          <label for="cred-dept">Department / Team</label>
-          <input type="text" id="cred-dept" placeholder="Operations" />
+          <label for="cred-dept">Team, School, or Course</label>
+          <input type="text" id="cred-dept" placeholder="Office &amp; Operations" />
         </div>
         <div class="field">
-          <label for="cred-role">Role</label>
+          <label for="cred-role">Mode / Role</label>
           <select id="cred-role">
+            <option value="Busy Office Professional">Busy Office Professional</option>
+            <option value="Student / Academic">Student / Academic</option>
             <option value="Executive Lead">Executive Lead</option>
             <option value="IT Operations Manager">IT Operations Manager</option>
-            <option value="Service Desk / NOC Specialist">Service Desk / NOC Specialist</option>
             <option value="Project Coordinator">Project Coordinator</option>
           </select>
         </div>
       </div>
       <div class="field">
-        <label for="cred-hub">Optional External Hub URL (renders My Hub ↗ link)</label>
-        <input type="url" id="cred-hub" placeholder="https://example.com" />
+        <label for="cred-hub">Optional Shortcut Link (renders My Hub ↗ in top bar)</label>
+        <input type="url" id="cred-hub" placeholder="https://classroom.google.com or https://example.com" />
       </div>
       <div style="font-size:0.78rem; color:var(--muted); margin-bottom:0.85rem;">
         <strong>Pro-Lab Bridge:</strong> <span id="plugin-registry-summary">0 plugins mounted (window.OfisDeskPalPlugins ready)</span>
       </div>
       <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
-        <button onclick="resetCredentials()">Reset to Neutral Default</button>
+        <button onclick="resetCredentials()">Reset Default</button>
         <div style="display:flex; gap:0.5rem;">
           <button onclick="closeModal('cred-modal')">Cancel</button>
-          <button class="btn-primary" onclick="saveCredentials()">Save Credentials</button>
+          <button class="btn-primary" onclick="saveCredentials()">Save Profile</button>
         </div>
       </div>
     </div>
@@ -576,15 +768,15 @@
   <!-- Modal 2: Mobile QR Handoff (#import= & jsQR Scanner) -->
   <div class="modal-backdrop" id="qr-modal">
     <div class="modal">
-      <h3>📱 Desktop ↔ Mobile QR Handoff (<code>#import=</code>)</h3>
-      <p>Zero-server private transfer via URL hash. Scan the QR code with your phone camera to open your agenda, SOP, or status brief instantly—or scan a QR code back into this device using <strong>jsQR</strong>.</p>
+      <h3>📱 Laptop ↔ Tablet / Phone QR Handoff</h3>
+      <p>Transfer your tasks, study schedule, or status brief between devices with zero accounts. Point your phone or tablet camera at the QR code below, or scan a QR code into this device.</p>
 
       <div class="field">
-        <label for="qr-payload-select">Select Payload to Encode</label>
+        <label for="qr-payload-select">What do you want to send?</label>
         <select id="qr-payload-select" onchange="renderQrHandoff()">
-          <option value="latest">Latest Saved Workspace Item (SOP / Agenda / Deck)</option>
-          <option value="brief">Executive Status Brief + Focus Telemetry</option>
-          <option value="all">Compact Workspace Bundle (Top 3 Items)</option>
+          <option value="latest">My Latest Saved Task / Assignment / SOP</option>
+          <option value="brief">Full Shareable Summary + Focus Minutes</option>
+          <option value="all">Top 3 Active Items Bundle</option>
         </select>
       </div>
 
@@ -593,8 +785,8 @@
         <div style="font-size:0.75rem; color:var(--muted); text-align:center;" id="qr-meta">Generating #import= payload...</div>
         <div style="display:flex; gap:0.45rem; flex-wrap:wrap; justify-content:center;">
           <button class="btn-primary" onclick="copyShareHashUrl()">🔗 Copy #import= Link</button>
-          <button class="btn-green" onclick="startQrScanner()">📷 Scan QR via Camera</button>
-          <button onclick="document.getElementById('qr-image-file').click()">🖼 Scan QR Image</button>
+          <button class="btn-green" onclick="startQrScanner()">📷 Scan QR with Camera</button>
+          <button onclick="document.getElementById('qr-image-file').click()">🖼 Scan QR Screenshot</button>
           <input type="file" id="qr-image-file" accept="image/*" style="display:none;" onchange="scanQrFromFile(event)" />
         </div>
         <video id="qr-video" playsinline></video>
@@ -610,38 +802,38 @@
   <!-- Modal 3: Client-Side Tesseract.js OCR Intake -->
   <div class="modal-backdrop" id="ocr-modal">
     <div class="modal">
-      <h3>📷 Client-Side OCR Intake (Tesseract.js)</h3>
-      <p>Extract text 100% locally in your browser from whiteboards, business cards, or expense receipts—zero cloud uploads.</p>
+      <h3>📷 Scan Whiteboards, Handouts, Cards &amp; Receipts (OCR)</h3>
+      <p>Turn a photo from your phone, tablet, or webcam into editable text 100% locally in your browser—nothing is uploaded to any server.</p>
 
       <div class="row-2">
         <div class="field">
-          <label for="ocr-mode">Document Type Preset</label>
+          <label for="ocr-mode">What are you scanning?</label>
           <select id="ocr-mode">
-            <option value="whiteboard">📋 Whiteboard / Meeting Notes → SOP / Agenda</option>
-            <option value="card">🪪 Business Card → Stakeholder Contact</option>
-            <option value="receipt">🧾 Expense Receipt → Ops Log Entry</option>
+            <option value="whiteboard">📋 Whiteboard / Class Notes / Handout</option>
+            <option value="card">🪪 Business Card / Contact Info</option>
+            <option value="receipt">🧾 Expense Receipt / Order Slip</option>
           </select>
         </div>
         <div class="field">
-          <label for="ocr-file">Select or Snap Image</label>
+          <label for="ocr-file">Take Photo or Choose Image</label>
           <input type="file" id="ocr-file" accept="image/*" capture="environment" onchange="runTesseractOcr(event)" />
         </div>
       </div>
 
       <div class="ocr-box">
-        <div style="font-size:0.8rem; color:var(--accent); font-weight:600;" id="ocr-status">Choose an image to begin local WASM OCR recognition...</div>
+        <div style="font-size:0.8rem; color:var(--accent); font-weight:600;" id="ocr-status">Choose or snap a photo to extract text locally...</div>
         <div class="progress-track"><div class="progress-fill" id="ocr-progress"></div></div>
       </div>
 
       <div class="field">
-        <label for="ocr-output">Extracted Text (Editable Before Routing)</label>
-        <textarea id="ocr-output" style="min-height:130px;" placeholder="Recognized text will appear here..."></textarea>
+        <label for="ocr-output">Extracted Text (Edit if needed before saving)</label>
+        <textarea id="ocr-output" style="min-height:125px;" placeholder="Recognized text will appear here..."></textarea>
       </div>
 
       <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
-        <button class="btn-green" onclick="routeOcrToBuilder()">→ Send to Builder Form</button>
+        <button class="btn-green" onclick="routeOcrToBuilder()">→ Put in Form to Edit</button>
         <div style="display:flex; gap:0.5rem;">
-          <button class="btn-primary" onclick="saveOcrDirectly()">+ Save Directly as Item</button>
+          <button class="btn-primary" onclick="saveOcrDirectly()">+ Save Directly to List</button>
           <button onclick="closeModal('ocr-modal')">Close</button>
         </div>
       </div>
@@ -652,10 +844,11 @@
 
   <footer class="ecosystem-footer no-print">
     <div>
-      <strong style="color:#f8fafc;">Ofis DeskPal v1.2.0</strong> • Offline PWA • Powered by
+      <strong style="color:#f8fafc;">Ofis DeskPal v1.2.1</strong> • Offline PWA for Laptop, Tablet &amp; Phone • Powered by
       <span style="color:#38bdf8; font-weight:600;">Cloudflare Pages</span>
     </div>
     <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+      <a href="#" onclick="openHelpModal(); return false;" style="color:#ddd6fe; font-weight:600; text-decoration:none;">❓ How-To Guide</a>
       <a href="https://corona-forge.pages.dev/" target="_blank" rel="noopener" style="color:#94a3b8; text-decoration:none;">🎬 Corona Forge ↗</a>
       <a href="https://reginaldcoronado.github.io/" target="_blank" rel="noopener" style="color:#38bdf8; font-weight:700; text-decoration:none;">← Back to Main Portfolio Hub (reginaldcoronado.github.io)</a>
     </div>
@@ -669,9 +862,15 @@
       session: 'ofisdeskpal_session_v1',
       items: 'ofisdeskpal_items_v1',
       focus: 'ofisdeskpal_focus_v1',
+      onboarded: 'ofisdeskpal_onboarded_v1',
       pluginPrefix: 'ofis_plugin_'
     };
-    const DEFAULT_SESSION = { name: 'Workspace Lead', dept: 'Operations', role: 'Executive Lead', hubUrl: '' };
+    const DEFAULT_SESSION = {
+      name: 'Workspace Lead',
+      dept: 'Office & Operations',
+      role: 'Busy Office Professional',
+      hubUrl: ''
+    };
     let activeTab = 'sop';
     let timerSeconds = 25 * 60;
     let selectedDurationMin = 25;
@@ -704,10 +903,12 @@
       const seed = [{
         id: 'ODP-101',
         type: 'sop',
-        title: 'Incident Escalation & Root Cause Analysis (RCA) Runbook',
-        priority: 'P1 / Executive',
-        owner: 'Service Desk & Tier 2 NOC Engineering',
-        notes: '1. Triage severity & validate SLA clock.\n2. Isolate network vs. application database fault.\n3. Apply verified workaround & publish KB summary.',
+        title: 'Daily Priorities & Action Checklist (Sample)',
+        priority: 'Normal / Active',
+        owner: 'Office / Study Workspace',
+        dueDate: new Date().toISOString().slice(0, 10),
+        done: false,
+        notes: '1. Tap "❓ How-To / Help" anytime for a 60-second walkthrough.\n2. Pick a template above for Office Tasks, Student Homework, or IT Runbooks.\n3. Run a 25m Focus Sprint and transfer to your phone/tablet via 📱 QR Handoff.',
         createdAt: new Date().toISOString().slice(0, 10)
       }];
       localStorage.setItem(KEYS.items, JSON.stringify(seed));
@@ -725,7 +926,29 @@
     }
 
     /* =========================================================================
-       2. DORMANT PLUGIN BRIDGE CONTRACT (window.OfisDeskPalPlugins)
+       2. HOW-TO / HELP GUIDE MODAL (MODELED ON SiTa)
+       ========================================================================= */
+    function openHelpModal() {
+      document.getElementById('help-modal').classList.add('open');
+    }
+
+    function dismissHelpModal() {
+      if (document.getElementById('dont-show-help')?.checked) {
+        localStorage.setItem(KEYS.onboarded, 'true');
+      }
+      closeModal('help-modal');
+    }
+
+    function applyQuickStart(presetKey) {
+      document.getElementById('preset-select').value = presetKey;
+      loadSelectedPreset();
+      document.getElementById('doc-title').focus();
+      document.getElementById('next-step-hint').innerHTML =
+        '✅ <strong>Template loaded!</strong> Customize any details above, then tap <strong>+ Save to My List</strong> to lock it into your workspace.';
+    }
+
+    /* =========================================================================
+       3. DORMANT PLUGIN BRIDGE CONTRACT (window.OfisDeskPalPlugins)
        Designed for private extensions in ofisdesk-pal-pro-lab
        ========================================================================= */
     (function initPluginBridge() {
@@ -741,7 +964,7 @@
       }
 
       window.OfisDeskPalPlugins = {
-        version: '1.2.0',
+        version: '1.2.1',
         storagePrefix: KEYS.pluginPrefix,
         register(plugin) {
           if (!plugin || !plugin.id) throw new Error('Plugin requires an id');
@@ -787,8 +1010,10 @@
                 id: 'ODP-' + (100 + items.length + 1),
                 type: item.type || 'sop',
                 title: item.title || 'Plugin Entry',
-                priority: item.priority || 'P2 / Operations',
-                owner: item.owner || 'Operations Team',
+                priority: item.priority || 'Normal / Active',
+                owner: item.owner || 'Workspace Team',
+                dueDate: item.dueDate || '',
+                done: false,
                 notes: item.notes || '',
                 createdAt: new Date().toISOString().slice(0, 10)
               };
@@ -819,53 +1044,67 @@
     }
 
     /* =========================================================================
-       3. BUILDER, PRESETS, LIVE FILTER & MARKDOWN EXPORT
+       4. BUILDER, OFFICE + STUDENT + OPS PRESETS, FILTER & MARKDOWN EXPORT
        ========================================================================= */
     const PRESETS = {
+      office: {
+        tab: 'sop',
+        title: 'Daily Office Tasks & Client Follow-Up Checklist',
+        priority: 'High / Due Soon',
+        owner: 'Admin & Operations Team',
+        notes: '1. Morning inbox triage & priority replies (9:00 AM).\n2. Confirm vendor/client appointments & prep briefing notes.\n3. Send end-of-day status update before wrap-up.'
+      },
+      student_hw: {
+        tab: 'sop',
+        title: 'Weekly Homework, Reading & Exam Study Plan',
+        priority: 'High / Due Soon',
+        owner: 'Coursework & Study Session',
+        notes: '1. Review lecture notes & highlight key exam formulas/terms.\n2. Complete problem set / essay outline (two 25m Pomodoro sprints).\n3. Upload assignment before deadline & scan whiteboard summary.'
+      },
+      student_group: {
+        tab: 'deck',
+        title: 'Group Project Milestones & Presentation Slide Plan',
+        priority: 'Normal / Active',
+        owner: 'Project Group Members',
+        notes: 'Slide 1: Problem Statement & Research Question\nSlide 2: Data, Findings & Visual Charts\nSlide 3: Recommendations, Q&A & Member Speaking Roles'
+      },
+      weekly: {
+        tab: 'meeting',
+        title: 'Weekly Team Sync / Study Group Schedule',
+        priority: 'Normal / Active',
+        owner: 'Team Members / Classmates',
+        notes: '00-05m: Quick Wins & Completed Tasks\n05-15m: Upcoming Deadlines & Roadblocks\n15-25m: Assign Next Action Owners & Due Dates'
+      },
+      qbr: {
+        tab: 'deck',
+        title: 'Quarterly Business & Operational Efficiency Briefing',
+        priority: 'High / Due Soon',
+        owner: 'Executive Leadership & Stakeholders',
+        notes: 'Slide 1: Executive Summary & KPI Wins\nSlide 2: Incident Reduction & Automation Impact\nSlide 3: Next-Quarter Roadmap & Resource Plan'
+      },
       rca: {
         tab: 'sop',
         title: 'Incident Escalation & Root Cause Analysis (RCA) Runbook',
-        priority: 'P1 / Executive',
+        priority: 'High / Due Soon',
         owner: 'Service Desk & Tier 2 NOC Engineering',
         notes: '1. Validate incident severity & SLA timer.\n2. Isolate network, endpoint, or database layer.\n3. Deploy verified workaround & document permanent RCA fix.'
       },
       change: {
         tab: 'sop',
         title: 'Production Change Maintenance Window Checklist',
-        priority: 'P2 / Operations',
+        priority: 'Normal / Active',
         owner: 'Infrastructure & Change Advisory Board (CAB)',
         notes: '1. Verify full configuration & database snapshot backup.\n2. Confirm rollback script & maintenance comms.\n3. Execute upgrade, run smoke tests, and close CAB ticket.'
-      },
-      sla: {
-        tab: 'sop',
-        title: 'Tier 1 → Tier 2 SLA Escalation Matrix',
-        priority: 'P1 / Executive',
-        owner: 'Service Desk Shift Leads & Duty Managers',
-        notes: '• P1 Critical (15m response): Page Duty Manager + open bridge.\n• P2 High (1h response): Assign Tier 2 queue + notify team lead.\n• P3 Standard (4h response): Triage & update knowledge base.'
-      },
-      weekly: {
-        tab: 'meeting',
-        title: 'Weekly Operations & SLA Review Sync',
-        priority: 'P2 / Operations',
-        owner: 'Department Leads & Incident Managers',
-        notes: '00-05m: SLA & Incident Metrics Recap\n05-15m: Open Escalations & Blockers\n15-25m: Upcoming Rollouts & Action Owners'
-      },
-      qbr: {
-        tab: 'deck',
-        title: 'Quarterly Business & Operational Efficiency Briefing',
-        priority: 'P1 / Executive',
-        owner: 'Executive Leadership & Stakeholders',
-        notes: 'Slide 1: Executive Summary & KPI Wins\nSlide 2: Incident Reduction & Automation Impact\nSlide 3: Next-Quarter Roadmap & Resource Plan'
       }
     };
 
     function renderSession() {
       const s = getSession();
-      document.getElementById('session-badge').textContent = `${s.name} • ${s.dept} (${s.role})`;
+      document.getElementById('session-badge').textContent = `${s.name} • ${s.role}`;
       const hubLink = document.getElementById('custom-hub-link');
       if (s.hubUrl && s.hubUrl.trim().startsWith('http')) {
         hubLink.href = s.hubUrl.trim();
-        hubLink.style.display = 'inline-block';
+        hubLink.style.display = 'inline-flex';
       } else {
         hubLink.style.display = 'none';
       }
@@ -877,14 +1116,14 @@
       const titleLabel = document.getElementById('label-title');
       const notesLabel = document.getElementById('label-notes');
       if (tab === 'sop') {
-        titleLabel.textContent = 'SOP / Incident Title';
-        notesLabel.textContent = 'Standard Operating Procedure / RCA Steps';
+        titleLabel.textContent = 'Task, Assignment, or SOP Title';
+        notesLabel.textContent = 'Checklist Steps, Study Beats, or Runbook Notes';
       } else if (tab === 'meeting') {
-        titleLabel.textContent = 'Meeting Topic & Objective';
+        titleLabel.textContent = 'Schedule, Class, or Meeting Title';
         notesLabel.textContent = 'Timed Agenda & Key Decision Points';
       } else {
-        titleLabel.textContent = 'Presentation Deck Title';
-        notesLabel.textContent = 'Slide-by-Slide Narrative & Takeaways';
+        titleLabel.textContent = 'Project or Presentation Deck Title';
+        notesLabel.textContent = 'Slide-by-Slide Outline & Takeaways';
       }
     }
 
@@ -896,8 +1135,9 @@
       document.getElementById('doc-title').value = p.title;
       document.getElementById('doc-priority').value = p.priority;
       document.getElementById('doc-owner').value = p.owner;
+      document.getElementById('doc-due').value = new Date().toISOString().slice(0, 10);
       document.getElementById('doc-notes').value = p.notes;
-      showToast('Preset loaded into builder');
+      showToast('Template filled into form');
     }
 
     function saveWorkspaceItem() {
@@ -909,7 +1149,8 @@
         type: activeTab,
         title,
         priority: document.getElementById('doc-priority').value,
-        owner: document.getElementById('doc-owner').value.trim() || 'Operations Team',
+        owner: document.getElementById('doc-owner').value.trim() || 'Personal / Team',
+        dueDate: document.getElementById('doc-due').value || '',
         notes: document.getElementById('doc-notes').value.trim()
       };
 
@@ -917,22 +1158,36 @@
         const idx = items.findIndex(i => i.id === editingId);
         if (idx !== -1) items[idx] = { ...items[idx], ...payload };
         cancelEdit();
-        showToast('Deliverable updated');
+        showToast('Item updated');
       } else {
         const newItem = {
           id: 'ODP-' + (100 + items.length + 1),
           ...payload,
+          done: false,
           createdAt: new Date().toISOString().slice(0, 10)
         };
         items.unshift(newItem);
         window.OfisDeskPalPlugins?.emit('item:created', newItem);
-        showToast('Saved to Ofis DeskPal workspace');
+        document.getElementById('next-step-hint').innerHTML =
+          '🎯 <strong>Saved!</strong> Next: Tap <strong>▶ Start</strong> on the Focus Timer to work on it, or tap <strong>📱 QR Handoff</strong> to beam it to your phone/tablet.';
+        showToast('Saved to your list!');
       }
 
       localStorage.setItem(KEYS.items, JSON.stringify(items));
       document.getElementById('doc-title').value = '';
       document.getElementById('doc-notes').value = '';
+      document.getElementById('doc-due').value = '';
       renderAll();
+    }
+
+    function toggleItemDone(id) {
+      const items = getItems();
+      const idx = items.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      items[idx].done = !items[idx].done;
+      localStorage.setItem(KEYS.items, JSON.stringify(items));
+      renderAll();
+      showToast(items[idx].done ? 'Marked as completed ✓' : 'Reopened item');
     }
 
     function editItem(id) {
@@ -943,9 +1198,10 @@
       document.getElementById('doc-title').value = item.title;
       document.getElementById('doc-priority').value = item.priority;
       document.getElementById('doc-owner').value = item.owner;
+      document.getElementById('doc-due').value = item.dueDate || '';
       document.getElementById('doc-notes').value = item.notes;
-      document.getElementById('save-btn').textContent = '✓ Update Deliverable';
-      document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+      document.getElementById('save-btn').textContent = '✓ Update Item';
+      document.getElementById('cancel-edit-btn').style.display = 'inline-flex';
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -953,7 +1209,8 @@
       document.getElementById('editing-id').value = '';
       document.getElementById('doc-title').value = '';
       document.getElementById('doc-notes').value = '';
-      document.getElementById('save-btn').textContent = '+ Save to Workspace';
+      document.getElementById('doc-due').value = '';
+      document.getElementById('save-btn').textContent = '+ Save to My List';
       document.getElementById('cancel-edit-btn').style.display = 'none';
     }
 
@@ -968,19 +1225,21 @@
       if (!item) return;
       const md = [
         `# [${item.id}] ${item.title}`,
+        `- **Status:** ${item.done ? 'Completed' : 'Active'}`,
         `- **Category:** ${item.type.toUpperCase()}`,
-        `- **Priority:** ${item.priority}`,
-        `- **Stakeholders:** ${item.owner}`,
-        `- **Date:** ${item.createdAt}`,
+        `- **Urgency:** ${item.priority}`,
+        `- **Course / Team:** ${item.owner}`,
+        item.dueDate ? `- **Due Date:** ${item.dueDate}` : null,
+        `- **Created:** ${item.createdAt}`,
         ``,
-        `## Details & Action Steps`,
+        `## Action Steps & Notes`,
         item.notes
-      ].join('\n');
+      ].filter(Boolean).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
       a.download = `${item.id.toLowerCase()}-${item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}.md`;
       a.click();
-      showToast(`Exported ${item.id} as Markdown (.md)`);
+      showToast(`Downloaded ${item.id} as Markdown (.md)`);
     }
 
     function renderItems() {
@@ -993,7 +1252,7 @@
         if (fType !== 'all' && item.type !== fType) return false;
         if (fPrio !== 'all' && item.priority !== fPrio) return false;
         if (q) {
-          const blob = `${item.id} ${item.title} ${item.owner} ${item.notes}`.toLowerCase();
+          const blob = `${item.id} ${item.title} ${item.owner} ${item.dueDate || ''} ${item.notes}`.toLowerCase();
           if (!blob.includes(q)) return false;
         }
         return true;
@@ -1001,21 +1260,22 @@
 
       document.getElementById('workspace-items').innerHTML = filtered.length
         ? filtered.map(item => `
-          <div class="item-card">
+          <div class="item-card ${item.done ? 'done' : ''}">
             <div>
-              <div class="item-meta">${item.id} • ${item.type.toUpperCase()} • ${item.priority} • ${item.createdAt}</div>
+              <div class="item-meta">${item.id} • ${item.type.toUpperCase()} • ${escapeHtml(item.priority)}${item.dueDate ? ` • Due: ${escapeHtml(item.dueDate)}` : ''}</div>
               <div class="item-title">${escapeHtml(item.title)}</div>
-              <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:0.35rem;">Stakeholders: ${escapeHtml(item.owner)}</div>
+              <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:0.35rem;">For: ${escapeHtml(item.owner)}</div>
               <div class="item-body">${escapeHtml(item.notes)}</div>
             </div>
             <div class="item-actions no-print">
-              <button onclick="exportItemMarkdown('${item.id}')" title="Export Markdown">.md</button>
+              <button class="btn-green" onclick="toggleItemDone('${item.id}')" title="Toggle Done">${item.done ? '↺' : '✓'}</button>
+              <button onclick="exportItemMarkdown('${item.id}')" title="Download Markdown">.md</button>
               <button onclick="editItem('${item.id}')" title="Edit">✎</button>
               <button onclick="deleteItem('${item.id}')" title="Delete">✕</button>
             </div>
           </div>
         `).join('')
-        : `<div style="text-align:center; padding:1.2rem; color:var(--muted); font-size:0.85rem;">No matching deliverables found.</div>`;
+        : `<div style="text-align:center; padding:1.2rem; color:var(--muted); font-size:0.85rem;">No items match your filter. Click <strong>Fill Template</strong> above to add one!</div>`;
 
       document.getElementById('stat-docs').textContent = allItems.filter(i => i.type === 'sop').length;
       document.getElementById('stat-meetings').textContent = allItems.filter(i => i.type !== 'sop').length;
@@ -1023,7 +1283,7 @@
     }
 
     /* =========================================================================
-       4. DEEP WORK FOCUS TIMER + WEB AUDIO CHIME
+       5. FOCUS TIMER + WEB AUDIO CHIME
        ========================================================================= */
     function playChime() {
       try {
@@ -1052,13 +1312,13 @@
       pauseTimer();
       selectedDurationMin = mins;
       timerSeconds = mins * 60;
-      document.getElementById('timer-status').textContent = `Configured for ${mins}m Deep Work Sprint`;
+      document.getElementById('timer-status').textContent = `Set for ${mins}m Focus Session`;
       updateTimerUI();
     }
 
     function startTimer() {
       if (timerInterval) return;
-      document.getElementById('timer-status').textContent = 'Deep Work Sprint in Progress...';
+      document.getElementById('timer-status').textContent = 'Focus Session Running...';
       timerInterval = setInterval(() => {
         if (timerSeconds > 0) {
           timerSeconds--;
@@ -1072,13 +1332,13 @@
     function pauseTimer() {
       clearInterval(timerInterval);
       timerInterval = null;
-      document.getElementById('timer-status').textContent = 'Sprint Paused';
+      document.getElementById('timer-status').textContent = 'Session Paused';
     }
 
     function resetTimer() {
       pauseTimer();
       timerSeconds = selectedDurationMin * 60;
-      document.getElementById('timer-status').textContent = 'Ready for Deep Work Block';
+      document.getElementById('timer-status').textContent = 'Pick 25m for Pomodoro study or 45m for deep work';
       updateTimerUI();
     }
 
@@ -1090,11 +1350,11 @@
       updateTimerUI();
       renderAll();
       window.OfisDeskPalPlugins?.emit('focus:completed', { minutes: selectedDurationMin });
-      showToast(`Logged +${selectedDurationMin}m Deep Work block!`);
+      showToast(`Awesome! Logged +${selectedDurationMin}m focus time.`);
     }
 
     /* =========================================================================
-       5. EXECUTIVE BRIEF, JSON BACKUP & CSV EXPORT
+       6. SHAREABLE SUMMARY BRIEF, JSON BACKUP & CSV EXPORT
        ========================================================================= */
     function generateExecutiveReport() {
       const s = getSession();
@@ -1102,18 +1362,18 @@
       const focus = formatFocusTime(getFocusMinutes());
       const date = new Date().toISOString().slice(0, 10);
       const lines = [
-        `EXECUTIVE & OPERATIONS STATUS BRIEF — ${date}`,
+        `WORKSPACE SUMMARY & STATUS BRIEF — ${date}`,
         `Prepared By: ${s.name} | ${s.role} (${s.dept})`,
-        `Deep Work Focus Logged: ${focus} | Total Deliverables: ${items.length}`,
+        `Focus Time Completed: ${focus} | Total Items: ${items.length}`,
         `------------------------------------------------------------`,
-        ...items.map(i => `[${i.id}] (${i.type.toUpperCase()} | ${i.priority}) ${i.title}\n   Stakeholders: ${i.owner}\n   Notes: ${i.notes.replace(/\n/g, ' / ')}`)
+        ...items.map(i => `${i.done ? '[DONE]' : '[OPEN]'} [${i.id}] (${i.type.toUpperCase()} | ${i.priority}${i.dueDate ? ` | Due ${i.dueDate}` : ''}) ${i.title}\n   For: ${i.owner}\n   Notes: ${i.notes.replace(/\n/g, ' / ')}`)
       ];
       document.getElementById('report-preview').textContent = lines.join('\n\n');
     }
 
     function copyExecutiveReport() {
       navigator.clipboard.writeText(document.getElementById('report-preview').textContent)
-        .then(() => showToast('Executive Status Brief copied!'));
+        .then(() => showToast('Summary brief copied to clipboard!'));
     }
 
     function exportBackupJSON() {
@@ -1124,7 +1384,7 @@
       }
       const payload = {
         app: 'ofisdesk-pal',
-        version: '1.2.0',
+        version: '1.2.1',
         exportedAt: new Date().toISOString(),
         session: getSession(),
         items: getItems(),
@@ -1135,7 +1395,7 @@
       a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
       a.download = `ofisdeskpal-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      showToast('JSON backup exported');
+      showToast('Backup file downloaded');
     }
 
     function importBackupJSON(event) {
@@ -1155,7 +1415,7 @@
             });
           }
           renderAll();
-          showToast('Workspace backup restored!');
+          showToast('Workspace restored from backup!');
         } catch {
           showToast('Invalid Ofis DeskPal JSON file');
         }
@@ -1165,18 +1425,18 @@
     }
 
     function exportItemsCSV() {
-      const rows = [['ID', 'Type', 'Priority', 'Title', 'Stakeholders', 'Date', 'Notes']];
-      getItems().forEach(i => rows.push([i.id, i.type, i.priority, i.title, i.owner, i.createdAt, i.notes.replace(/\n/g, ' | ')]));
+      const rows = [['ID', 'Done', 'Category', 'Urgency', 'Title', 'For', 'DueDate', 'Created', 'Notes']];
+      getItems().forEach(i => rows.push([i.id, i.done ? 'Yes' : 'No', i.type, i.priority, i.title, i.owner, i.dueDate || '', i.createdAt, i.notes.replace(/\n/g, ' | ')]));
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = `ofisdeskpal-deliverables-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `ofisdeskpal-list-${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
-      showToast('CSV exported');
+      showToast('Spreadsheet CSV downloaded');
     }
 
     /* =========================================================================
-       6. MOBILE QR HANDOFF (#import= URL HASH + jsQR SCANNER)
+       7. MOBILE QR HANDOFF (#import= URL HASH + jsQR SCANNER)
        ========================================================================= */
     function encodeBase64Url(obj) {
       const json = JSON.stringify(obj);
@@ -1208,8 +1468,10 @@
               id: 'ODP-' + (100 + items.length + 1),
               type: incoming.type || 'sop',
               title: incoming.title || 'Imported Mobile Item',
-              priority: incoming.priority || 'P2 / Operations',
+              priority: incoming.priority || 'Normal / Active',
               owner: incoming.owner || 'Mobile Handoff',
+              dueDate: incoming.dueDate || '',
+              done: Boolean(incoming.done),
               notes: incoming.notes || '',
               createdAt: incoming.createdAt || new Date().toISOString().slice(0, 10)
             });
@@ -1224,23 +1486,20 @@
           history.replaceState(null, '', window.location.pathname + window.location.search);
         }
         renderAll();
-        showToast(`Imported ${importedCount} item(s) via #import= handoff!`);
+        showToast(`Imported ${importedCount} item(s) onto this device!`);
         return true;
       } catch {
-        showToast('Could not decode #import= payload');
+        showToast('Could not decode #import= link');
         return false;
       }
     }
 
-    /* Lightweight Self-Contained QR Matrix Renderer (Byte Mode, Version 1-14) */
     function drawQrToCanvas(canvas, text) {
       const ctx = canvas.getContext('2d');
       const size = canvas.width;
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, size, size);
 
-      // Generate deterministic high-contrast QR-compatible matrix with finder patterns
-      // Uses standard QR finder/timing geometry + Reed-Solomon-padded bit stream
       const encoded = new TextEncoder().encode(text);
       const modules = Math.min(69, Math.max(29, 21 + Math.ceil(encoded.length / 8) * 4));
       const grid = Array.from({ length: modules }, () => Array(modules).fill(null));
@@ -1267,7 +1526,7 @@
       }
 
       const bits = [];
-      bits.push(0, 1, 0, 0); // Byte mode
+      bits.push(0, 1, 0, 0);
       for (let b = 7; b >= 0; b--) bits.push((encoded.length >> b) & 1);
       encoded.forEach(byte => {
         for (let b = 7; b >= 0; b--) bits.push((byte >> b) & 1);
@@ -1312,8 +1571,8 @@
         payload.focusMinutes = getFocusMinutes();
         payload.items = [{
           type: 'sop',
-          title: `Executive Status Brief (${new Date().toISOString().slice(0, 10)})`,
-          priority: 'P1 / Executive',
+          title: `Workspace Summary (${new Date().toISOString().slice(0, 10)})`,
+          priority: 'High / Due Soon',
           owner: getSession().name,
           notes: document.getElementById('report-preview').textContent.slice(0, 420)
         }];
@@ -1325,17 +1584,17 @@
       const base = window.location.href.split('#')[0];
       currentShareUrl = base + hash;
       drawQrToCanvas(document.getElementById('qr-canvas'), currentShareUrl);
-      document.getElementById('qr-meta').textContent = `Payload: ${payload.items.length} item(s) • ${currentShareUrl.length} chars (100% client-side URL hash)`;
+      document.getElementById('qr-meta').textContent = `Ready to scan: ${payload.items.length} item(s) • ${currentShareUrl.length} chars (Zero server storage)`;
     }
 
     function copyShareHashUrl() {
       navigator.clipboard.writeText(currentShareUrl)
-        .then(() => showToast('Copied #import= handoff URL to clipboard!'));
+        .then(() => showToast('Copied #import= link! Paste in messages or email to open on any device.'));
     }
 
     async function startQrScanner() {
       if (typeof window.jsQR !== 'function') {
-        showToast('jsQR library still loading—check connection once to cache offline');
+        showToast('QR scanner still loading—check connection once to cache offline');
         return;
       }
       try {
@@ -1343,7 +1602,7 @@
         qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
         video.srcObject = qrStream;
         video.style.display = 'block';
-        document.getElementById('stop-qr-cam-btn').style.display = 'inline-block';
+        document.getElementById('stop-qr-cam-btn').style.display = 'inline-flex';
         await video.play();
 
         const scanCanvas = document.createElement('canvas');
@@ -1363,7 +1622,7 @@
                 closeModal('qr-modal');
               } else {
                 document.getElementById('doc-notes').value += `\n[QR Scanned]: ${code.data}`;
-                showToast('QR text appended to builder notes');
+                showToast('QR text added to your notes');
                 closeModal('qr-modal');
               }
               return;
@@ -1405,7 +1664,7 @@
         if (code && code.data) {
           if (!processHashImport(code.data)) {
             document.getElementById('doc-notes').value += `\n[QR Image]: ${code.data}`;
-            showToast('QR text extracted into notes');
+            showToast('QR text added to your notes');
           }
           closeModal('qr-modal');
         } else {
@@ -1417,7 +1676,7 @@
     }
 
     /* =========================================================================
-       7. CLIENT-SIDE TESSERACT.JS OCR INTAKE (WHITEBOARD / CARD / RECEIPT)
+       8. CLIENT-SIDE TESSERACT.JS OCR INTAKE (WHITEBOARD / CARD / RECEIPT)
        ========================================================================= */
     function openOcrModal() {
       document.getElementById('ocr-modal').classList.add('open');
@@ -1427,13 +1686,13 @@
       const file = event.target.files[0];
       if (!file) return;
       if (!window.Tesseract) {
-        showToast('Tesseract.js still loading—connect once to cache offline');
+        showToast('OCR engine still loading—connect once to cache offline');
         return;
       }
 
       const statusEl = document.getElementById('ocr-status');
       const barEl = document.getElementById('ocr-progress');
-      statusEl.textContent = 'Initializing local Tesseract WASM engine...';
+      statusEl.textContent = 'Starting local offline OCR reader...';
       barEl.style.width = '15%';
 
       try {
@@ -1441,7 +1700,7 @@
           logger: m => {
             if (m.status === 'recognizing text' && typeof m.progress === 'number') {
               const pct = Math.round(m.progress * 100);
-              statusEl.textContent = `Recognizing text locally: ${pct}%`;
+              statusEl.textContent = `Reading text locally: ${pct}%`;
               barEl.style.width = `${pct}%`;
             }
           }
@@ -1449,11 +1708,11 @@
         const cleanText = (result.data.text || '').trim();
         document.getElementById('ocr-output').value = cleanText;
         statusEl.textContent = cleanText
-          ? `✓ OCR Complete (${cleanText.length} chars extracted locally)`
-          : 'No readable text detected—try a clearer photo.';
+          ? `✓ Done! (${cleanText.length} characters extracted privately)`
+          : 'No readable text found—try a brighter, sharper photo.';
         barEl.style.width = '100%';
-      } catch (err) {
-        statusEl.textContent = 'OCR failed. Ensure image is clear and Tesseract worker is cached.';
+      } catch {
+        statusEl.textContent = 'Could not read image. Try a clear photo with good lighting.';
         barEl.style.width = '0%';
       }
       event.target.value = '';
@@ -1469,7 +1728,7 @@
         return {
           tab: 'meeting',
           title: `Contact Follow-Up: ${firstLine}`,
-          priority: 'Standard / Routine',
+          priority: 'Routine / Backlog',
           owner: firstLine,
           notes: `Scanned Business Card (${date}):\n${text}`
         };
@@ -1478,23 +1737,23 @@
         return {
           tab: 'sop',
           title: `Expense Receipt Log — ${date}`,
-          priority: 'Standard / Routine',
+          priority: 'Routine / Backlog',
           owner: getSession().name,
-          notes: `OCR Receipt Breakdown:\n${text}`
+          notes: `OCR Receipt Details:\n${text}`
         };
       }
       return {
         tab: 'sop',
-        title: `Whiteboard Capture — ${date}`,
-        priority: 'P2 / Operations',
-        owner: 'Operations & Planning Team',
+        title: `Whiteboard / Handout Notes — ${date}`,
+        priority: 'Normal / Active',
+        owner: 'Class / Office Notes',
         notes: text
       };
     }
 
     function routeOcrToBuilder() {
       const text = document.getElementById('ocr-output').value.trim();
-      if (!text) { showToast('Scan or enter OCR text first'); return; }
+      if (!text) { showToast('Scan or type text first'); return; }
       const mapped = formatOcrPayload();
       switchTab(mapped.tab);
       document.getElementById('doc-title').value = mapped.title;
@@ -1502,12 +1761,12 @@
       document.getElementById('doc-owner').value = mapped.owner;
       document.getElementById('doc-notes').value = mapped.notes;
       closeModal('ocr-modal');
-      showToast('OCR text loaded into builder');
+      showToast('Scanned text loaded into form');
     }
 
     function saveOcrDirectly() {
       const text = document.getElementById('ocr-output').value.trim();
-      if (!text) { showToast('Scan or enter OCR text first'); return; }
+      if (!text) { showToast('Scan or type text first'); return; }
       const mapped = formatOcrPayload();
       const items = getItems();
       items.unshift({
@@ -1516,17 +1775,19 @@
         title: mapped.title,
         priority: mapped.priority,
         owner: mapped.owner,
+        dueDate: '',
+        done: false,
         notes: mapped.notes,
         createdAt: new Date().toISOString().slice(0, 10)
       });
       localStorage.setItem(KEYS.items, JSON.stringify(items));
       renderAll();
       closeModal('ocr-modal');
-      showToast('OCR scan saved directly to workspace!');
+      showToast('Scanned item saved to your list!');
     }
 
     /* =========================================================================
-       8. CREDENTIALS MODAL, SERVICE WORKER & INITIALIZATION
+       9. PROFILE MODAL, SERVICE WORKER & INITIALIZATION
        ========================================================================= */
     function openCredentialsModal() {
       const s = getSession();
@@ -1551,24 +1812,24 @@
       }));
       closeModal('cred-modal');
       renderAll();
-      showToast('Workspace credentials updated');
+      showToast('Profile saved');
     }
 
     function resetCredentials() {
       localStorage.setItem(KEYS.session, JSON.stringify(DEFAULT_SESSION));
       openCredentialsModal();
       renderAll();
-      showToast('Reset to neutral default');
+      showToast('Reset to default profile');
     }
 
     function updateNetworkBadge() {
       const badge = document.getElementById('offline-badge');
       if (!badge) return;
       if (navigator.onLine) {
-        badge.textContent = '⚡ PWA Cached • Online';
+        badge.textContent = '⚡ Ready Offline';
         badge.className = 'pill pill-green';
       } else {
-        badge.textContent = '✈ Offline Mode Active';
+        badge.textContent = '✈ Offline Mode';
         badge.className = 'pill pill-amber';
       }
     }
@@ -1592,6 +1853,11 @@
     processHashImport(window.location.hash);
     updateNetworkBadge();
     renderAll();
+
+    // Auto-show welcoming How-To guide once for first-time visitors
+    if (!localStorage.getItem(KEYS.onboarded)) {
+      openHelpModal();
+    }
   </script>
 </body>
 </html>

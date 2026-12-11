@@ -1,5 +1,5 @@
 /* Ofis DeskPal v1.2.0 — Zero-Server Offline Service Worker */
-const CACHE_NAME = 'ofisdeskpal-pwa-v1.2.0';
+const CACHE_NAME = 'ofisdeskpal-pwa-v1.2.1';
 const CORE_ASSETS = [
   './',
   './index.html',
