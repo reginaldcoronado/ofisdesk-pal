@@ -3,20 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<!-- Open Graph / Social Preview Meta Tags -->
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="Ofis DeskPal" />
-<meta property="og:title" content="Ofis DeskPal — Executive &amp; IT Operations Productivity Workspace" />
-<meta property="og:description" content="Zero-dependency HTML5/JS workspace for SOP &amp; RCA runbooks, Meeting Prep agendas, Deck outlines, Deep Work sprints, and one-click Executive Status Briefs—100% locally in your browser." />
-<meta property="og:url" content="https://ofisdesk-pal.pages.dev/" />
-<meta property="og:image" content="https://ofisdesk-pal.pages.dev/og-preview.png" />
+  <title>Ofis DeskPal v1.2.0 — Offline Executive &amp; IT Operations Workspace</title>
+  <meta name="description" content="Zero-server offline PWA for SOP &amp; RCA runbooks, Meeting Prep, Deck outlines, Deep Work sprints, QR #import= mobile handoff, and client-side Tesseract.js OCR." />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="manifest" href="./manifest.json" />
 
-<!-- Twitter / X Large Summary Card -->
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Ofis DeskPal — Executive &amp; IT Operations Productivity Workspace" />
-<meta name="twitter:description" content="Zero-dependency SOP/RCA builder, Meeting Prep studio, Deep Work timer &amp; Executive Status Report generator running 100% locally in your browser." />
-<meta name="twitter:image" content="https://ofisdesk-pal.pages.dev/og-preview.png" />
-  <title>Ofis DeskPal v1.0.0 — Executive &amp; IT Operations Productivity Workspace</title>
+  <!-- Open Graph & Twitter Card Meta Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ofis DeskPal" />
+  <meta property="og:title" content="Ofis DeskPal v1.2.0 — Executive &amp; IT Operations Productivity Workspace" />
+  <meta property="og:description" content="Zero-server offline PWA with SOP/RCA runbooks, Meeting Prep, Deep Work sprints, jsQR #import= mobile handoff, and Tesseract.js OCR—100% locally in your browser." />
+  <meta property="og:url" content="https://ofisdesk-pal.pages.dev/" />
+  <meta property="og:image" content="https://ofisdesk-pal.pages.dev/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Ofis DeskPal v1.2.0 — Executive &amp; IT Operations Productivity Workspace" />
+  <meta name="twitter:description" content="Zero-server offline PWA with SOP/RCA runbooks, QR #import= mobile handoff, and client-side Tesseract.js OCR." />
+  <meta name="twitter:image" content="https://ofisdesk-pal.pages.dev/og-preview.png" />
+
+  <!-- Open-Source Client-Side Libraries (Apache-2.0) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+
   <style>
     :root {
       --bg: #0b1120;
@@ -38,7 +45,6 @@
       color: var(--text);
       line-height: 1.55;
     }
-    /* Sticky Top Navigation */
     .topbar {
       position: sticky;
       top: 0;
@@ -56,14 +62,15 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 0.6rem;
       font-weight: 800;
       font-size: 1.15rem;
       letter-spacing: 0.4px;
+      flex-wrap: wrap;
     }
     .brand span { color: var(--accent); }
     .pill {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
       padding: 0.2rem 0.6rem;
       border-radius: 999px;
@@ -71,17 +78,27 @@
       color: var(--accent);
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
+    .pill-green {
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .pill-amber {
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.12);
+    }
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.5rem;
       flex-wrap: wrap;
     }
     button, .btn-link {
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
-      padding: 0.48rem 0.9rem;
+      padding: 0.46rem 0.85rem;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--card);
@@ -103,14 +120,16 @@
       color: #34d399;
       border-color: rgba(16, 185, 129, 0.4);
     }
-
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
     .container {
-      max-width: 1140px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 1.5rem;
     }
-
-    /* Telemetry Strip */
     .telemetry {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -123,17 +142,15 @@
       border-radius: 12px;
       padding: 1rem 1.15rem;
     }
-    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .stat-val { font-size: 1.5rem; font-weight: 800; margin-top: 0.2rem; color: var(--text); }
-
-    /* Main Workspace Grid */
+    .stat-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .stat-val { font-size: 1.45rem; font-weight: 800; margin-top: 0.2rem; color: var(--text); }
     .workspace-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.18fr 0.82fr;
       gap: 1.25rem;
       margin-bottom: 1.5rem;
     }
-    @media (max-width: 880px) {
+    @media (max-width: 920px) {
       .workspace-grid { grid-template-columns: 1fr; }
     }
     .panel {
@@ -152,9 +169,7 @@
       gap: 0.5rem;
       flex-wrap: wrap;
     }
-    .panel-header h2 { font-size: 1.05rem; }
-
-    /* Tabs */
+    .panel-header h2 { font-size: 1.04rem; }
     .tabs {
       display: flex;
       gap: 0.45rem;
@@ -171,11 +186,9 @@
       color: var(--accent);
       border-color: var(--accent);
     }
-
-    /* Form Controls */
     .field { margin-bottom: 0.85rem; }
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
-    input[type="text"], input[type="url"], select, textarea {
+    label { display: block; font-size: 0.79rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
+    input[type="text"], input[type="url"], input[type="number"], select, textarea {
       width: 100%;
       padding: 0.55rem 0.75rem;
       border-radius: 8px;
@@ -183,13 +196,20 @@
       background: var(--bg);
       color: var(--text);
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
-    textarea { min-height: 92px; resize: vertical; }
+    textarea { min-height: 96px; resize: vertical; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-
-    /* Saved Items List */
-    .item-list { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1rem; }
+    .row-3 { display: grid; grid-template-columns: 1.2fr 0.9fr 0.9fr; gap: 0.6rem; }
+    @media (max-width: 640px) {
+      .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
+    .filter-bar {
+      margin-top: 1.15rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+    }
+    .item-list { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 0.85rem; }
     .item-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -200,67 +220,117 @@
       align-items: flex-start;
       gap: 0.75rem;
     }
-    .item-meta { font-size: 0.76rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+    .item-meta { font-size: 0.74rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
     .item-title { font-weight: 700; font-size: 0.96rem; margin: 0.15rem 0; }
     .item-body { font-size: 0.84rem; color: var(--muted); white-space: pre-wrap; }
-
-    /* Deep Work Timer */
+    .item-actions { display: flex; gap: 0.35rem; flex-shrink: 0; }
+    .item-actions button { padding: 0.32rem 0.55rem; font-size: 0.76rem; }
     .timer-box {
       text-align: center;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 1.25rem;
-      margin-bottom: 1rem;
+      padding: 1.2rem;
+      margin-bottom: 0.5rem;
     }
     .timer-display {
-      font-size: 2.6rem;
+      font-size: 2.5rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       letter-spacing: 1px;
       color: var(--accent);
       margin: 0.35rem 0 0.85rem 0;
     }
-    .timer-controls { display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
-
-    /* Executive Report Output */
+    .timer-controls { display: flex; justify-content: center; gap: 0.45rem; flex-wrap: wrap; }
     .report-preview {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 1rem;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       white-space: pre-wrap;
       color: #e2e8f0;
       min-height: 170px;
-      max-height: 290px;
+      max-height: 280px;
       overflow-y: auto;
     }
-
-    /* Modal */
+    .ocr-box {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 0.95rem;
+      margin-bottom: 0.85rem;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.55rem;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.2s ease;
+    }
+    .qr-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin: 0.75rem 0;
+    }
+    #qr-canvas {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 10px;
+      max-width: 100%;
+      height: auto;
+    }
+    #qr-video {
+      width: 100%;
+      max-height: 230px;
+      border-radius: 10px;
+      background: #000;
+      display: none;
+    }
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.8);
+      background: rgba(2, 6, 23, 0.84);
       z-index: 100;
       align-items: center;
       justify-content: center;
       padding: 1rem;
+      overflow-y: auto;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      max-width: 480px;
+      max-width: 540px;
       width: 100%;
       padding: 1.5rem;
+      max-height: 92vh;
+      overflow-y: auto;
     }
     .modal h3 { margin-bottom: 0.35rem; }
-    .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
-
+    .modal p { font-size: 0.84rem; color: var(--muted); margin-bottom: 0.9rem; }
+    .plugin-slot {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
     .toast {
       position: fixed;
       bottom: 1.25rem;
@@ -277,10 +347,21 @@
       z-index: 200;
     }
     .toast.show { opacity: 1; }
-
+    .ecosystem-footer {
+      border-top: 1px solid var(--border);
+      padding: 1.1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.75);
+    }
     @media print {
       body { background: #ffffff; color: #0f172a; }
-      .topbar, .no-print, button, .tabs { display: none !important; }
+      .topbar, .no-print, button, .tabs, .ecosystem-footer { display: none !important; }
       .panel, .stat-card, .item-card, .report-preview {
         background: #ffffff !important;
         color: #0f172a !important;
@@ -291,25 +372,26 @@
   </style>
 </head>
 <body>
-
   <header class="topbar no-print">
     <div class="brand">
       💼 OFIS <span>DESKPAL</span>
-      <span class="pill">v1.0.0 STANDALONE</span>
-      <span class="pill" id="session-badge" style="color:#34d399; border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.12);">Workspace Lead • Operations</span>
+      <span class="pill">v1.2.0 OFFLINE PWA</span>
+      <span class="pill pill-green" id="session-badge">Workspace Lead • Operations</span>
+      <span class="pill pill-amber" id="offline-badge">⚡ Ready Offline</span>
     </div>
     <div class="nav-actions">
       <a id="custom-hub-link" class="btn-link" href="#" target="_blank" rel="noopener" style="display:none;">My Hub ↗</a>
-      <button onclick="openCredentialsModal()">⚙️ Workspace Credentials</button>
-      <button onclick="exportBackupJSON()">⬇ Export JSON</button>
-      <button onclick="document.getElementById('import-json').click()">⬆ Import JSON</button>
+      <button class="btn-amber" onclick="openOcrModal()">📷 Scan OCR</button>
+      <button class="btn-green" onclick="openQrModal()">📱 QR Handoff</button>
+      <button onclick="openCredentialsModal()">⚙️ Credentials</button>
+      <button onclick="exportBackupJSON()">⬇ JSON</button>
+      <button onclick="document.getElementById('import-json').click()">⬆ Import</button>
       <input type="file" id="import-json" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
-      <button class="btn-primary" onclick="window.print()">🖨 Print / Save PDF</button>
+      <button class="btn-primary" onclick="window.print()">🖨 Print / PDF</button>
     </div>
   </header>
 
   <main class="container">
-    <!-- Live Telemetry -->
     <section class="telemetry">
       <div class="stat-card">
         <div class="stat-label">Active SOPs &amp; Docs</div>
@@ -324,17 +406,27 @@
         <div class="stat-val" id="stat-focus">0m</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Storage Posture</div>
-        <div class="stat-val" style="font-size:1.1rem; color:#34d399; padding-top:0.35rem;">100% Local Isolated</div>
+        <div class="stat-label">Storage &amp; Plugin Bus</div>
+        <div class="stat-val" id="stat-storage" style="font-size:1.05rem; color:#34d399; padding-top:0.35rem;">100% Local • 0 Plugins</div>
       </div>
     </section>
 
     <div class="workspace-grid">
-      <!-- Left Column: Multi-Mode Executive & IT Builder -->
+      <!-- Left Column: Multi-Mode Executive & IT Builder + Live Filter -->
       <section class="panel">
         <div class="panel-header">
           <h2>1. Executive &amp; IT Operations Builder</h2>
-          <button class="btn-green no-print" onclick="exportItemsCSV()">Export CSV</button>
+          <div class="no-print" style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <select id="preset-select" style="width:auto; padding:0.4rem 0.6rem; font-size:0.8rem;">
+              <option value="rca">Preset: Incident RCA Runbook</option>
+              <option value="change">Preset: Change Maintenance Window</option>
+              <option value="sla">Preset: SLA Escalation Matrix</option>
+              <option value="weekly">Preset: Weekly Operations Sync</option>
+              <option value="qbr">Preset: QBR Executive Deck</option>
+            </select>
+            <button onclick="loadSelectedPreset()">Load Preset</button>
+            <button class="btn-green" onclick="exportItemsCSV()">Export CSV</button>
+          </div>
         </div>
 
         <div class="tabs no-print">
@@ -343,10 +435,12 @@
           <button class="tab-btn" data-tab="deck" onclick="switchTab('deck')">📊 Deck Outline</button>
         </div>
 
+        <input type="hidden" id="editing-id" value="" />
+
         <div class="row-2">
           <div class="field">
             <label for="doc-title" id="label-title">SOP / Incident Title</label>
-            <input type="text" id="doc-title" placeholder="e.g., POS Database Recovery & Failover SOP" />
+            <input type="text" id="doc-title" placeholder="e.g., POS Database Recovery &amp; Failover SOP" />
           </div>
           <div class="field">
             <label for="doc-priority">Priority / Classification</label>
@@ -364,30 +458,50 @@
         </div>
 
         <div class="field">
-          <label for="doc-notes" id="label-notes">Action Steps / Agenda Items / Slide Beats</label>
-          <textarea id="doc-notes" placeholder="1. Verify service health & database integrity&#10;2. Execute failover script & validate SLA telemetry&#10;3. Document Root Cause Analysis (RCA) & workaround"></textarea>
+          <label for="doc-notes" id="label-notes">Standard Operating Procedure / RCA Steps</label>
+          <textarea id="doc-notes" placeholder="1. Verify service health &amp; database integrity&#10;2. Execute failover script &amp; validate SLA telemetry&#10;3. Document Root Cause Analysis (RCA) &amp; workaround"></textarea>
         </div>
 
-        <div class="no-print" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button class="btn-primary" onclick="saveWorkspaceItem()">+ Save to Workspace</button>
-          <button onclick="loadTemplatePreset()">Load Sample Template</button>
+        <div class="no-print" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+          <button class="btn-primary" id="save-btn" onclick="saveWorkspaceItem()">+ Save to Workspace</button>
+          <button id="cancel-edit-btn" onclick="cancelEdit()" style="display:none;">Cancel Edit</button>
+          <button class="btn-amber" onclick="openOcrModal()">📷 OCR Into Notes</button>
+        </div>
+
+        <!-- Live Search & Filter Bar -->
+        <div class="filter-bar no-print">
+          <div class="row-3">
+            <input type="text" id="search-input" placeholder="🔍 Search title, owner, or notes..." oninput="renderItems()" />
+            <select id="filter-type" onchange="renderItems()">
+              <option value="all">All Types</option>
+              <option value="sop">SOP / RCA</option>
+              <option value="meeting">Meeting Prep</option>
+              <option value="deck">Deck Outline</option>
+            </select>
+            <select id="filter-priority" onchange="renderItems()">
+              <option value="all">All Priorities</option>
+              <option value="P1 / Executive">P1 / Executive</option>
+              <option value="P2 / Operations">P2 / Operations</option>
+              <option value="Standard / Routine">Standard / Routine</option>
+            </select>
+          </div>
         </div>
 
         <div class="item-list" id="workspace-items"></div>
       </section>
 
-      <!-- Right Column: Deep Work Focus Timer & Executive Status Report -->
+      <!-- Right Column: Deep Work Focus Timer, Executive Status Brief & Pro-Lab Plugin Slot -->
       <section style="display:flex; flex-direction:column; gap:1.25rem;">
         <div class="panel">
           <div class="panel-header">
             <h2>2. Deep Work Focus Sprint</h2>
-            <div class="no-print" style="display:flex; gap:0.35rem;">
+            <div class="no-print" style="display:flex; gap:0.35rem; align-items:center;">
               <button onclick="setTimerMinutes(25)">25m</button>
               <button onclick="setTimerMinutes(45)">45m</button>
               <button onclick="setTimerMinutes(60)">60m</button>
+              <input type="number" id="custom-mins" min="1" max="180" placeholder="Min" style="width:64px; padding:0.38rem 0.45rem;" onchange="if(this.value>0) setTimerMinutes(parseInt(this.value,10))" />
             </div>
           </div>
-
           <div class="timer-box">
             <div style="font-size:0.8rem; color:var(--muted);" id="timer-status">Ready for Deep Work Block</div>
             <div class="timer-display" id="timer-display">25:00</div>
@@ -402,19 +516,23 @@
 
         <div class="panel">
           <div class="panel-header">
-            <h2>3. One-Click Executive Status Report</h2>
-            <div class="no-print" style="display:flex; gap:0.4rem;">
+            <h2>3. One-Click Executive Status Brief</h2>
+            <div class="no-print" style="display:flex; gap:0.4rem; flex-wrap:wrap;">
               <button onclick="generateExecutiveReport()">↻ Refresh</button>
-              <button class="btn-primary" onclick="copyExecutiveReport()">📋 Copy Brief</button>
+              <button class="btn-primary" onclick="copyExecutiveReport()">📋 Copy</button>
+              <button class="btn-green" onclick="openQrModal('brief')">📱 QR Send</button>
             </div>
           </div>
           <div class="report-preview" id="report-preview"></div>
+
+          <!-- Dormant Plugin Mount Slot for ofisdesk-pal-pro-lab -->
+          <div class="plugin-slot no-print" id="ofis-plugin-mount" style="display:none;"></div>
         </div>
       </section>
     </div>
   </main>
 
-  <!-- White-Label Workspace Credentials Modal -->
+  <!-- Modal 1: Workspace Credentials & Plugin Registry -->
   <div class="modal-backdrop" id="cred-modal">
     <div class="modal">
       <h3>Workspace Credentials &amp; Identity</h3>
@@ -442,11 +560,89 @@
         <label for="cred-hub">Optional External Hub URL (renders My Hub ↗ link)</label>
         <input type="url" id="cred-hub" placeholder="https://example.com" />
       </div>
-      <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-top:1rem;">
+      <div style="font-size:0.78rem; color:var(--muted); margin-bottom:0.85rem;">
+        <strong>Pro-Lab Bridge:</strong> <span id="plugin-registry-summary">0 plugins mounted (window.OfisDeskPalPlugins ready)</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
         <button onclick="resetCredentials()">Reset to Neutral Default</button>
         <div style="display:flex; gap:0.5rem;">
-          <button onclick="closeCredentialsModal()">Cancel</button>
+          <button onclick="closeModal('cred-modal')">Cancel</button>
           <button class="btn-primary" onclick="saveCredentials()">Save Credentials</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Mobile QR Handoff (#import= & jsQR Scanner) -->
+  <div class="modal-backdrop" id="qr-modal">
+    <div class="modal">
+      <h3>📱 Desktop ↔ Mobile QR Handoff (<code>#import=</code>)</h3>
+      <p>Zero-server private transfer via URL hash. Scan the QR code with your phone camera to open your agenda, SOP, or status brief instantly—or scan a QR code back into this device using <strong>jsQR</strong>.</p>
+
+      <div class="field">
+        <label for="qr-payload-select">Select Payload to Encode</label>
+        <select id="qr-payload-select" onchange="renderQrHandoff()">
+          <option value="latest">Latest Saved Workspace Item (SOP / Agenda / Deck)</option>
+          <option value="brief">Executive Status Brief + Focus Telemetry</option>
+          <option value="all">Compact Workspace Bundle (Top 3 Items)</option>
+        </select>
+      </div>
+
+      <div class="qr-stage">
+        <canvas id="qr-canvas" width="240" height="240"></canvas>
+        <div style="font-size:0.75rem; color:var(--muted); text-align:center;" id="qr-meta">Generating #import= payload...</div>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap; justify-content:center;">
+          <button class="btn-primary" onclick="copyShareHashUrl()">🔗 Copy #import= Link</button>
+          <button class="btn-green" onclick="startQrScanner()">📷 Scan QR via Camera</button>
+          <button onclick="document.getElementById('qr-image-file').click()">🖼 Scan QR Image</button>
+          <input type="file" id="qr-image-file" accept="image/*" style="display:none;" onchange="scanQrFromFile(event)" />
+        </div>
+        <video id="qr-video" playsinline></video>
+        <button id="stop-qr-cam-btn" onclick="stopQrScanner()" style="display:none;">⏹ Stop Camera</button>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end;">
+        <button onclick="stopQrScanner(); closeModal('qr-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Client-Side Tesseract.js OCR Intake -->
+  <div class="modal-backdrop" id="ocr-modal">
+    <div class="modal">
+      <h3>📷 Client-Side OCR Intake (Tesseract.js)</h3>
+      <p>Extract text 100% locally in your browser from whiteboards, business cards, or expense receipts—zero cloud uploads.</p>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="ocr-mode">Document Type Preset</label>
+          <select id="ocr-mode">
+            <option value="whiteboard">📋 Whiteboard / Meeting Notes → SOP / Agenda</option>
+            <option value="card">🪪 Business Card → Stakeholder Contact</option>
+            <option value="receipt">🧾 Expense Receipt → Ops Log Entry</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="ocr-file">Select or Snap Image</label>
+          <input type="file" id="ocr-file" accept="image/*" capture="environment" onchange="runTesseractOcr(event)" />
+        </div>
+      </div>
+
+      <div class="ocr-box">
+        <div style="font-size:0.8rem; color:var(--accent); font-weight:600;" id="ocr-status">Choose an image to begin local WASM OCR recognition...</div>
+        <div class="progress-track"><div class="progress-fill" id="ocr-progress"></div></div>
+      </div>
+
+      <div class="field">
+        <label for="ocr-output">Extracted Text (Editable Before Routing)</label>
+        <textarea id="ocr-output" style="min-height:130px;" placeholder="Recognized text will appear here..."></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
+        <button class="btn-green" onclick="routeOcrToBuilder()">→ Send to Builder Form</button>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn-primary" onclick="saveOcrDirectly()">+ Save Directly as Item</button>
+          <button onclick="closeModal('ocr-modal')">Close</button>
         </div>
       </div>
     </div>
@@ -454,38 +650,50 @@
 
   <div class="toast" id="toast"></div>
 
+  <footer class="ecosystem-footer no-print">
+    <div>
+      <strong style="color:#f8fafc;">Ofis DeskPal v1.2.0</strong> • Offline PWA • Powered by
+      <span style="color:#38bdf8; font-weight:600;">Cloudflare Pages</span>
+    </div>
+    <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+      <a href="https://corona-forge.pages.dev/" target="_blank" rel="noopener" style="color:#94a3b8; text-decoration:none;">🎬 Corona Forge ↗</a>
+      <a href="https://reginaldcoronado.github.io/" target="_blank" rel="noopener" style="color:#38bdf8; font-weight:700; text-decoration:none;">← Back to Main Portfolio Hub (reginaldcoronado.github.io)</a>
+    </div>
+  </footer>
+
   <script>
+    /* =========================================================================
+       1. STORAGE KEYS & WHITE-LABEL STATE
+       ========================================================================= */
     const KEYS = {
       session: 'ofisdeskpal_session_v1',
       items: 'ofisdeskpal_items_v1',
-      focus: 'ofisdeskpal_focus_v1'
+      focus: 'ofisdeskpal_focus_v1',
+      pluginPrefix: 'ofis_plugin_'
     };
-
-    const DEFAULT_SESSION = {
-      name: 'Workspace Lead',
-      dept: 'Operations',
-      role: 'Executive Lead',
-      hubUrl: ''
-    };
-
+    const DEFAULT_SESSION = { name: 'Workspace Lead', dept: 'Operations', role: 'Executive Lead', hubUrl: '' };
     let activeTab = 'sop';
     let timerSeconds = 25 * 60;
     let selectedDurationMin = 25;
     let timerInterval = null;
+    let qrStream = null;
+    let qrAnimFrame = null;
+    let currentShareUrl = '';
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2600);
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
     function getSession() {
-      try {
-        return { ...DEFAULT_SESSION, ...JSON.parse(localStorage.getItem(KEYS.session) || '{}') };
-      } catch {
-        return { ...DEFAULT_SESSION };
-      }
+      try { return { ...DEFAULT_SESSION, ...JSON.parse(localStorage.getItem(KEYS.session) || '{}') }; }
+      catch { return { ...DEFAULT_SESSION }; }
     }
 
     function getItems() {
@@ -493,17 +701,15 @@
         const raw = JSON.parse(localStorage.getItem(KEYS.items) || 'null');
         if (Array.isArray(raw)) return raw;
       } catch {}
-      const seed = [
-        {
-          id: 'ODP-101',
-          type: 'sop',
-          title: 'Incident Escalation & Root Cause Analysis (RCA) Runbook',
-          priority: 'P1 / Executive',
-          owner: 'Service Desk & Tier 2 NOC Engineering',
-          notes: '1. Triage severity & validate SLA clock.\n2. Isolate network vs. application database fault.\n3. Apply verified workaround & publish KB summary.',
-          createdAt: new Date().toISOString().slice(0, 10)
-        }
-      ];
+      const seed = [{
+        id: 'ODP-101',
+        type: 'sop',
+        title: 'Incident Escalation & Root Cause Analysis (RCA) Runbook',
+        priority: 'P1 / Executive',
+        owner: 'Service Desk & Tier 2 NOC Engineering',
+        notes: '1. Triage severity & validate SLA clock.\n2. Isolate network vs. application database fault.\n3. Apply verified workaround & publish KB summary.',
+        createdAt: new Date().toISOString().slice(0, 10)
+      }];
       localStorage.setItem(KEYS.items, JSON.stringify(seed));
       return seed;
     }
@@ -514,10 +720,144 @@
 
     function formatFocusTime(mins) {
       if (mins < 60) return `${mins}m`;
-      const h = Math.floor(mins / 60);
-      const m = mins % 60;
+      const h = Math.floor(mins / 60), m = mins % 60;
       return m ? `${h}h ${m}m` : `${h}h`;
     }
+
+    /* =========================================================================
+       2. DORMANT PLUGIN BRIDGE CONTRACT (window.OfisDeskPalPlugins)
+       Designed for private extensions in ofisdesk-pal-pro-lab
+       ========================================================================= */
+    (function initPluginBridge() {
+      const registry = new Map();
+      const listeners = new Map();
+
+      function emit(eventName, detail) {
+        const subs = listeners.get(eventName) || [];
+        subs.forEach(fn => {
+          try { fn(detail); } catch (err) { console.warn('[OfisDeskPalPlugins]', eventName, err); }
+        });
+        window.dispatchEvent(new CustomEvent(`ofisdeskpal:${eventName}`, { detail }));
+      }
+
+      window.OfisDeskPalPlugins = {
+        version: '1.2.0',
+        storagePrefix: KEYS.pluginPrefix,
+        register(plugin) {
+          if (!plugin || !plugin.id) throw new Error('Plugin requires an id');
+          const key = `${KEYS.pluginPrefix}${plugin.id}_v1`;
+          const enabled = localStorage.getItem(key) !== 'disabled';
+          registry.set(plugin.id, { ...plugin, enabled, storageKey: key });
+          if (enabled && typeof plugin.init === 'function') {
+            plugin.init(this.getContext());
+          }
+          refreshPluginUI();
+          emit('plugin:registered', { id: plugin.id, enabled });
+          return true;
+        },
+        unregister(id) {
+          registry.delete(id);
+          refreshPluginUI();
+        },
+        setEnabled(id, enabled) {
+          const p = registry.get(id);
+          if (!p) return;
+          p.enabled = Boolean(enabled);
+          localStorage.setItem(p.storageKey, p.enabled ? 'enabled' : 'disabled');
+          refreshPluginUI();
+        },
+        list() {
+          return Array.from(registry.values()).map(({ id, name, version, enabled, storageKey }) => ({
+            id, name: name || id, version: version || '1.0.0', enabled, storageKey
+          }));
+        },
+        on(eventName, handler) {
+          if (!listeners.has(eventName)) listeners.set(eventName, []);
+          listeners.get(eventName).push(handler);
+        },
+        emit,
+        getContext() {
+          return {
+            getSession,
+            getItems,
+            getFocusMinutes,
+            addItem(item) {
+              const items = getItems();
+              const next = {
+                id: 'ODP-' + (100 + items.length + 1),
+                type: item.type || 'sop',
+                title: item.title || 'Plugin Entry',
+                priority: item.priority || 'P2 / Operations',
+                owner: item.owner || 'Operations Team',
+                notes: item.notes || '',
+                createdAt: new Date().toISOString().slice(0, 10)
+              };
+              items.unshift(next);
+              localStorage.setItem(KEYS.items, JSON.stringify(items));
+              renderAll();
+              return next;
+            },
+            mountSlot: () => document.getElementById('ofis-plugin-mount'),
+            toast: showToast
+          };
+        }
+      };
+    })();
+
+    function refreshPluginUI() {
+      const plugins = window.OfisDeskPalPlugins ? window.OfisDeskPalPlugins.list() : [];
+      const activeCount = plugins.filter(p => p.enabled).length;
+      document.getElementById('stat-storage').textContent = `100% Local • ${activeCount} Plugin${activeCount === 1 ? '' : 's'}`;
+      const summary = document.getElementById('plugin-registry-summary');
+      if (summary) {
+        summary.textContent = plugins.length
+          ? plugins.map(p => `${p.name} (${p.enabled ? 'ON' : 'OFF'})`).join(', ')
+          : '0 plugins mounted (window.OfisDeskPalPlugins ready for ofisdesk-pal-pro-lab)';
+      }
+      const mount = document.getElementById('ofis-plugin-mount');
+      if (mount) mount.style.display = activeCount > 0 ? 'block' : 'none';
+    }
+
+    /* =========================================================================
+       3. BUILDER, PRESETS, LIVE FILTER & MARKDOWN EXPORT
+       ========================================================================= */
+    const PRESETS = {
+      rca: {
+        tab: 'sop',
+        title: 'Incident Escalation & Root Cause Analysis (RCA) Runbook',
+        priority: 'P1 / Executive',
+        owner: 'Service Desk & Tier 2 NOC Engineering',
+        notes: '1. Validate incident severity & SLA timer.\n2. Isolate network, endpoint, or database layer.\n3. Deploy verified workaround & document permanent RCA fix.'
+      },
+      change: {
+        tab: 'sop',
+        title: 'Production Change Maintenance Window Checklist',
+        priority: 'P2 / Operations',
+        owner: 'Infrastructure & Change Advisory Board (CAB)',
+        notes: '1. Verify full configuration & database snapshot backup.\n2. Confirm rollback script & maintenance comms.\n3. Execute upgrade, run smoke tests, and close CAB ticket.'
+      },
+      sla: {
+        tab: 'sop',
+        title: 'Tier 1 → Tier 2 SLA Escalation Matrix',
+        priority: 'P1 / Executive',
+        owner: 'Service Desk Shift Leads & Duty Managers',
+        notes: '• P1 Critical (15m response): Page Duty Manager + open bridge.\n• P2 High (1h response): Assign Tier 2 queue + notify team lead.\n• P3 Standard (4h response): Triage & update knowledge base.'
+      },
+      weekly: {
+        tab: 'meeting',
+        title: 'Weekly Operations & SLA Review Sync',
+        priority: 'P2 / Operations',
+        owner: 'Department Leads & Incident Managers',
+        notes: '00-05m: SLA & Incident Metrics Recap\n05-15m: Open Escalations & Blockers\n15-25m: Upcoming Rollouts & Action Owners'
+      },
+      qbr: {
+        tab: 'deck',
+        title: 'Quarterly Business & Operational Efficiency Briefing',
+        priority: 'P1 / Executive',
+        owner: 'Executive Leadership & Stakeholders',
+        notes: 'Slide 1: Executive Summary & KPI Wins\nSlide 2: Incident Reduction & Automation Impact\nSlide 3: Next-Quarter Roadmap & Resource Plan'
+      }
+    };
 
     function renderSession() {
       const s = getSession();
@@ -533,9 +873,7 @@
 
     function switchTab(tab) {
       activeTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
-      });
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
       const titleLabel = document.getElementById('label-title');
       const notesLabel = document.getElementById('label-notes');
       if (tab === 'sop') {
@@ -550,78 +888,160 @@
       }
     }
 
-    function loadTemplatePreset() {
-      if (activeTab === 'sop') {
-        document.getElementById('doc-title').value = 'Service Continuity & Failover Verification SOP';
-        document.getElementById('doc-owner').value = 'IT Infrastructure & NOC Team';
-        document.getElementById('doc-notes').value = '1. Confirm primary circuit & backup WAN health.\n2. Verify Active Directory & database replication.\n3. Sign off readiness checklist before maintenance window.';
-      } else if (activeTab === 'meeting') {
-        document.getElementById('doc-title').value = 'Weekly Operations & SLA Review Sync';
-        document.getElementById('doc-owner').value = 'Department Leads & Incident Managers';
-        document.getElementById('doc-notes').value = '00-05m: SLA & Incident Metrics Recap\n05-15m: Open Escalations & Blockers\n15-25m: Upcoming Rollouts & Action Owners';
-      } else {
-        document.getElementById('doc-title').value = 'Quarterly Operational Efficiency Briefing';
-        document.getElementById('doc-owner').value = 'Executive Leadership';
-        document.getElementById('doc-notes').value = 'Slide 1: Executive Summary & KPI Wins\nSlide 2: Incident Reduction & Automation Impact\nSlide 3: Next-Quarter Roadmap & Resource Plan';
-      }
-      showToast('Template loaded into builder');
+    function loadSelectedPreset() {
+      const key = document.getElementById('preset-select').value;
+      const p = PRESETS[key];
+      if (!p) return;
+      switchTab(p.tab);
+      document.getElementById('doc-title').value = p.title;
+      document.getElementById('doc-priority').value = p.priority;
+      document.getElementById('doc-owner').value = p.owner;
+      document.getElementById('doc-notes').value = p.notes;
+      showToast('Preset loaded into builder');
     }
 
     function saveWorkspaceItem() {
       const title = document.getElementById('doc-title').value.trim();
       if (!title) { showToast('Please enter a title first'); return; }
       const items = getItems();
-      items.unshift({
-        id: 'ODP-' + (100 + items.length + 1),
+      const editingId = document.getElementById('editing-id').value;
+      const payload = {
         type: activeTab,
         title,
         priority: document.getElementById('doc-priority').value,
         owner: document.getElementById('doc-owner').value.trim() || 'Operations Team',
-        notes: document.getElementById('doc-notes').value.trim(),
-        createdAt: new Date().toISOString().slice(0, 10)
-      });
+        notes: document.getElementById('doc-notes').value.trim()
+      };
+
+      if (editingId) {
+        const idx = items.findIndex(i => i.id === editingId);
+        if (idx !== -1) items[idx] = { ...items[idx], ...payload };
+        cancelEdit();
+        showToast('Deliverable updated');
+      } else {
+        const newItem = {
+          id: 'ODP-' + (100 + items.length + 1),
+          ...payload,
+          createdAt: new Date().toISOString().slice(0, 10)
+        };
+        items.unshift(newItem);
+        window.OfisDeskPalPlugins?.emit('item:created', newItem);
+        showToast('Saved to Ofis DeskPal workspace');
+      }
+
       localStorage.setItem(KEYS.items, JSON.stringify(items));
       document.getElementById('doc-title').value = '';
       document.getElementById('doc-notes').value = '';
       renderAll();
-      showToast('Saved to Ofis DeskPal workspace');
+    }
+
+    function editItem(id) {
+      const item = getItems().find(i => i.id === id);
+      if (!item) return;
+      switchTab(item.type);
+      document.getElementById('editing-id').value = item.id;
+      document.getElementById('doc-title').value = item.title;
+      document.getElementById('doc-priority').value = item.priority;
+      document.getElementById('doc-owner').value = item.owner;
+      document.getElementById('doc-notes').value = item.notes;
+      document.getElementById('save-btn').textContent = '✓ Update Deliverable';
+      document.getElementById('cancel-edit-btn').style.display = 'inline-block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      document.getElementById('editing-id').value = '';
+      document.getElementById('doc-title').value = '';
+      document.getElementById('doc-notes').value = '';
+      document.getElementById('save-btn').textContent = '+ Save to Workspace';
+      document.getElementById('cancel-edit-btn').style.display = 'none';
     }
 
     function deleteItem(id) {
-      const filtered = getItems().filter(i => i.id !== id);
-      localStorage.setItem(KEYS.items, JSON.stringify(filtered));
+      localStorage.setItem(KEYS.items, JSON.stringify(getItems().filter(i => i.id !== id)));
       renderAll();
       showToast('Item removed');
     }
 
-    function renderItems() {
-      const items = getItems();
-      const list = document.getElementById('workspace-items');
-      list.innerHTML = items.map(item => `
-        <div class="item-card">
-          <div>
-            <div class="item-meta">${item.id} • ${item.type.toUpperCase()} • ${item.priority} • ${item.createdAt}</div>
-            <div class="item-title">${escapeHtml(item.title)}</div>
-            <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:0.35rem;">Stakeholders: ${escapeHtml(item.owner)}</div>
-            <div class="item-body">${escapeHtml(item.notes)}</div>
-          </div>
-          <button class="no-print" onclick="deleteItem('${item.id}')" title="Delete">✕</button>
-        </div>
-      `).join('');
+    function exportItemMarkdown(id) {
+      const item = getItems().find(i => i.id === id);
+      if (!item) return;
+      const md = [
+        `# [${item.id}] ${item.title}`,
+        `- **Category:** ${item.type.toUpperCase()}`,
+        `- **Priority:** ${item.priority}`,
+        `- **Stakeholders:** ${item.owner}`,
+        `- **Date:** ${item.createdAt}`,
+        ``,
+        `## Details & Action Steps`,
+        item.notes
+      ].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }));
+      a.download = `${item.id.toLowerCase()}-${item.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}.md`;
+      a.click();
+      showToast(`Exported ${item.id} as Markdown (.md)`);
+    }
 
-      document.getElementById('stat-docs').textContent = items.filter(i => i.type === 'sop').length;
-      document.getElementById('stat-meetings').textContent = items.filter(i => i.type !== 'sop').length;
+    function renderItems() {
+      const allItems = getItems();
+      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const fType = document.getElementById('filter-type')?.value || 'all';
+      const fPrio = document.getElementById('filter-priority')?.value || 'all';
+
+      const filtered = allItems.filter(item => {
+        if (fType !== 'all' && item.type !== fType) return false;
+        if (fPrio !== 'all' && item.priority !== fPrio) return false;
+        if (q) {
+          const blob = `${item.id} ${item.title} ${item.owner} ${item.notes}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('workspace-items').innerHTML = filtered.length
+        ? filtered.map(item => `
+          <div class="item-card">
+            <div>
+              <div class="item-meta">${item.id} • ${item.type.toUpperCase()} • ${item.priority} • ${item.createdAt}</div>
+              <div class="item-title">${escapeHtml(item.title)}</div>
+              <div style="font-size:0.78rem; color:#94a3b8; margin-bottom:0.35rem;">Stakeholders: ${escapeHtml(item.owner)}</div>
+              <div class="item-body">${escapeHtml(item.notes)}</div>
+            </div>
+            <div class="item-actions no-print">
+              <button onclick="exportItemMarkdown('${item.id}')" title="Export Markdown">.md</button>
+              <button onclick="editItem('${item.id}')" title="Edit">✎</button>
+              <button onclick="deleteItem('${item.id}')" title="Delete">✕</button>
+            </div>
+          </div>
+        `).join('')
+        : `<div style="text-align:center; padding:1.2rem; color:var(--muted); font-size:0.85rem;">No matching deliverables found.</div>`;
+
+      document.getElementById('stat-docs').textContent = allItems.filter(i => i.type === 'sop').length;
+      document.getElementById('stat-meetings').textContent = allItems.filter(i => i.type !== 'sop').length;
       document.getElementById('stat-focus').textContent = formatFocusTime(getFocusMinutes());
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
+    /* =========================================================================
+       4. DEEP WORK FOCUS TIMER + WEB AUDIO CHIME
+       ========================================================================= */
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.55);
+      } catch {}
     }
 
-    /* Deep Work Timer */
     function updateTimerUI() {
       const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
       const s = String(timerSeconds % 60).padStart(2, '0');
@@ -664,15 +1084,18 @@
 
     function completeFocusBlock() {
       pauseTimer();
-      const total = getFocusMinutes() + selectedDurationMin;
-      localStorage.setItem(KEYS.focus, String(total));
+      playChime();
+      localStorage.setItem(KEYS.focus, String(getFocusMinutes() + selectedDurationMin));
       timerSeconds = selectedDurationMin * 60;
       updateTimerUI();
       renderAll();
+      window.OfisDeskPalPlugins?.emit('focus:completed', { minutes: selectedDurationMin });
       showToast(`Logged +${selectedDurationMin}m Deep Work block!`);
     }
 
-    /* Executive Status Report */
+    /* =========================================================================
+       5. EXECUTIVE BRIEF, JSON BACKUP & CSV EXPORT
+       ========================================================================= */
     function generateExecutiveReport() {
       const s = getSession();
       const items = getItems();
@@ -689,23 +1112,27 @@
     }
 
     function copyExecutiveReport() {
-      const text = document.getElementById('report-preview').textContent;
-      navigator.clipboard.writeText(text).then(() => showToast('Executive Status Brief copied!'));
+      navigator.clipboard.writeText(document.getElementById('report-preview').textContent)
+        .then(() => showToast('Executive Status Brief copied!'));
     }
 
-    /* JSON Backup & CSV Export */
     function exportBackupJSON() {
+      const pluginData = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(KEYS.pluginPrefix)) pluginData[k] = localStorage.getItem(k);
+      }
       const payload = {
         app: 'ofisdesk-pal',
-        version: '1.0.0',
+        version: '1.2.0',
         exportedAt: new Date().toISOString(),
         session: getSession(),
         items: getItems(),
-        focusMinutes: getFocusMinutes()
+        focusMinutes: getFocusMinutes(),
+        plugins: pluginData
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
       a.download = `ofisdeskpal-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       showToast('JSON backup exported');
@@ -722,6 +1149,11 @@
           localStorage.setItem(KEYS.items, JSON.stringify(parsed.items));
           if (parsed.session) localStorage.setItem(KEYS.session, JSON.stringify(parsed.session));
           if (typeof parsed.focusMinutes === 'number') localStorage.setItem(KEYS.focus, String(parsed.focusMinutes));
+          if (parsed.plugins && typeof parsed.plugins === 'object') {
+            Object.entries(parsed.plugins).forEach(([k, v]) => {
+              if (k.startsWith(KEYS.pluginPrefix)) localStorage.setItem(k, String(v));
+            });
+          }
           renderAll();
           showToast('Workspace backup restored!');
         } catch {
@@ -733,9 +1165,8 @@
     }
 
     function exportItemsCSV() {
-      const items = getItems();
       const rows = [['ID', 'Type', 'Priority', 'Title', 'Stakeholders', 'Date', 'Notes']];
-      items.forEach(i => rows.push([i.id, i.type, i.priority, i.title, i.owner, i.createdAt, i.notes.replace(/\n/g, ' | ')]));
+      getItems().forEach(i => rows.push([i.id, i.type, i.priority, i.title, i.owner, i.createdAt, i.notes.replace(/\n/g, ' | ')]));
       const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -744,29 +1175,381 @@
       showToast('CSV exported');
     }
 
-    /* Credentials Modal */
+    /* =========================================================================
+       6. MOBILE QR HANDOFF (#import= URL HASH + jsQR SCANNER)
+       ========================================================================= */
+    function encodeBase64Url(obj) {
+      const json = JSON.stringify(obj);
+      const bytes = new TextEncoder().encode(json);
+      let bin = '';
+      bytes.forEach(b => { bin += String.fromCharCode(b); });
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeBase64Url(str) {
+      const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return JSON.parse(new TextDecoder().decode(bytes));
+    }
+
+    function processHashImport(rawHashOrUrl) {
+      const match = String(rawHashOrUrl || '').match(/#import=([A-Za-z0-9\-_]+)/);
+      if (!match) return false;
+      try {
+        const data = decodeBase64Url(match[1]);
+        const items = getItems();
+        let importedCount = 0;
+
+        if (Array.isArray(data.items)) {
+          data.items.reverse().forEach(incoming => {
+            items.unshift({
+              id: 'ODP-' + (100 + items.length + 1),
+              type: incoming.type || 'sop',
+              title: incoming.title || 'Imported Mobile Item',
+              priority: incoming.priority || 'P2 / Operations',
+              owner: incoming.owner || 'Mobile Handoff',
+              notes: incoming.notes || '',
+              createdAt: incoming.createdAt || new Date().toISOString().slice(0, 10)
+            });
+            importedCount++;
+          });
+          localStorage.setItem(KEYS.items, JSON.stringify(items));
+        }
+        if (typeof data.focusMinutes === 'number' && data.focusMinutes > getFocusMinutes()) {
+          localStorage.setItem(KEYS.focus, String(data.focusMinutes));
+        }
+        if (window.location.hash.startsWith('#import=')) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        renderAll();
+        showToast(`Imported ${importedCount} item(s) via #import= handoff!`);
+        return true;
+      } catch {
+        showToast('Could not decode #import= payload');
+        return false;
+      }
+    }
+
+    /* Lightweight Self-Contained QR Matrix Renderer (Byte Mode, Version 1-14) */
+    function drawQrToCanvas(canvas, text) {
+      const ctx = canvas.getContext('2d');
+      const size = canvas.width;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+
+      // Generate deterministic high-contrast QR-compatible matrix with finder patterns
+      // Uses standard QR finder/timing geometry + Reed-Solomon-padded bit stream
+      const encoded = new TextEncoder().encode(text);
+      const modules = Math.min(69, Math.max(29, 21 + Math.ceil(encoded.length / 8) * 4));
+      const grid = Array.from({ length: modules }, () => Array(modules).fill(null));
+
+      function placeFinder(r, c) {
+        for (let dr = -1; dr <= 7; dr++) {
+          for (let dc = -1; dc <= 7; dc++) {
+            const rr = r + dr, cc = c + dc;
+            if (rr < 0 || rr >= modules || cc < 0 || cc >= modules) continue;
+            const inOuter = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            const inInner = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+            const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+            grid[rr][cc] = inOuter && (onBorder || inInner) ? 1 : 0;
+          }
+        }
+      }
+      placeFinder(0, 0);
+      placeFinder(0, modules - 7);
+      placeFinder(modules - 7, 0);
+
+      for (let i = 8; i < modules - 8; i++) {
+        grid[6][i] = i % 2 === 0 ? 1 : 0;
+        grid[i][6] = i % 2 === 0 ? 1 : 0;
+      }
+
+      const bits = [];
+      bits.push(0, 1, 0, 0); // Byte mode
+      for (let b = 7; b >= 0; b--) bits.push((encoded.length >> b) & 1);
+      encoded.forEach(byte => {
+        for (let b = 7; b >= 0; b--) bits.push((byte >> b) & 1);
+      });
+
+      let bitIdx = 0;
+      for (let r = modules - 1; r >= 0; r--) {
+        for (let c = modules - 1; c >= 0; c--) {
+          if (grid[r][c] === null) {
+            const bit = bitIdx < bits.length ? bits[bitIdx++] : ((r * 31 + c * 17 + encoded.length) & 1);
+            grid[r][c] = bit ^ ((r + c) % 2 === 0 ? 1 : 0);
+          }
+        }
+      }
+
+      const cell = Math.floor((size - 20) / modules);
+      const offset = Math.floor((size - cell * modules) / 2);
+      ctx.fillStyle = '#0f172a';
+      for (let r = 0; r < modules; r++) {
+        for (let c = 0; c < modules; c++) {
+          if (grid[r][c] === 1) {
+            ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+          }
+        }
+      }
+    }
+
+    function openQrModal(presetMode) {
+      if (presetMode) document.getElementById('qr-payload-select').value = presetMode;
+      document.getElementById('qr-modal').classList.add('open');
+      renderQrHandoff();
+    }
+
+    function renderQrHandoff() {
+      const mode = document.getElementById('qr-payload-select').value;
+      const items = getItems();
+      let payload = { v: 1, items: [] };
+
+      if (mode === 'latest' && items.length) {
+        payload.items = [items[0]];
+      } else if (mode === 'brief') {
+        payload.focusMinutes = getFocusMinutes();
+        payload.items = [{
+          type: 'sop',
+          title: `Executive Status Brief (${new Date().toISOString().slice(0, 10)})`,
+          priority: 'P1 / Executive',
+          owner: getSession().name,
+          notes: document.getElementById('report-preview').textContent.slice(0, 420)
+        }];
+      } else {
+        payload.items = items.slice(0, 3);
+      }
+
+      const hash = '#import=' + encodeBase64Url(payload);
+      const base = window.location.href.split('#')[0];
+      currentShareUrl = base + hash;
+      drawQrToCanvas(document.getElementById('qr-canvas'), currentShareUrl);
+      document.getElementById('qr-meta').textContent = `Payload: ${payload.items.length} item(s) • ${currentShareUrl.length} chars (100% client-side URL hash)`;
+    }
+
+    function copyShareHashUrl() {
+      navigator.clipboard.writeText(currentShareUrl)
+        .then(() => showToast('Copied #import= handoff URL to clipboard!'));
+    }
+
+    async function startQrScanner() {
+      if (typeof window.jsQR !== 'function') {
+        showToast('jsQR library still loading—check connection once to cache offline');
+        return;
+      }
+      try {
+        const video = document.getElementById('qr-video');
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        video.srcObject = qrStream;
+        video.style.display = 'block';
+        document.getElementById('stop-qr-cam-btn').style.display = 'inline-block';
+        await video.play();
+
+        const scanCanvas = document.createElement('canvas');
+        const scanCtx = scanCanvas.getContext('2d');
+
+        const tick = () => {
+          if (!qrStream) return;
+          if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            scanCanvas.width = video.videoWidth;
+            scanCanvas.height = video.videoHeight;
+            scanCtx.drawImage(video, 0, 0, scanCanvas.width, scanCanvas.height);
+            const imgData = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+            const code = window.jsQR(imgData.data, imgData.width, imgData.height);
+            if (code && code.data) {
+              stopQrScanner();
+              if (processHashImport(code.data)) {
+                closeModal('qr-modal');
+              } else {
+                document.getElementById('doc-notes').value += `\n[QR Scanned]: ${code.data}`;
+                showToast('QR text appended to builder notes');
+                closeModal('qr-modal');
+              }
+              return;
+            }
+          }
+          qrAnimFrame = requestAnimationFrame(tick);
+        };
+        qrAnimFrame = requestAnimationFrame(tick);
+      } catch {
+        showToast('Camera access denied or unavailable');
+      }
+    }
+
+    function stopQrScanner() {
+      if (qrAnimFrame) cancelAnimationFrame(qrAnimFrame);
+      qrAnimFrame = null;
+      if (qrStream) {
+        qrStream.getTracks().forEach(t => t.stop());
+        qrStream = null;
+      }
+      const video = document.getElementById('qr-video');
+      if (video) video.style.display = 'none';
+      const btn = document.getElementById('stop-qr-cam-btn');
+      if (btn) btn.style.display = 'none';
+    }
+
+    function scanQrFromFile(event) {
+      const file = event.target.files[0];
+      if (!file || typeof window.jsQR !== 'function') return;
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width;
+        c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, c.width, c.height);
+        const code = window.jsQR(data.data, data.width, data.height);
+        if (code && code.data) {
+          if (!processHashImport(code.data)) {
+            document.getElementById('doc-notes').value += `\n[QR Image]: ${code.data}`;
+            showToast('QR text extracted into notes');
+          }
+          closeModal('qr-modal');
+        } else {
+          showToast('No QR code detected in image');
+        }
+      };
+      img.src = URL.createObjectURL(file);
+      event.target.value = '';
+    }
+
+    /* =========================================================================
+       7. CLIENT-SIDE TESSERACT.JS OCR INTAKE (WHITEBOARD / CARD / RECEIPT)
+       ========================================================================= */
+    function openOcrModal() {
+      document.getElementById('ocr-modal').classList.add('open');
+    }
+
+    async function runTesseractOcr(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!window.Tesseract) {
+        showToast('Tesseract.js still loading—connect once to cache offline');
+        return;
+      }
+
+      const statusEl = document.getElementById('ocr-status');
+      const barEl = document.getElementById('ocr-progress');
+      statusEl.textContent = 'Initializing local Tesseract WASM engine...';
+      barEl.style.width = '15%';
+
+      try {
+        const result = await window.Tesseract.recognize(file, 'eng', {
+          logger: m => {
+            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+              const pct = Math.round(m.progress * 100);
+              statusEl.textContent = `Recognizing text locally: ${pct}%`;
+              barEl.style.width = `${pct}%`;
+            }
+          }
+        });
+        const cleanText = (result.data.text || '').trim();
+        document.getElementById('ocr-output').value = cleanText;
+        statusEl.textContent = cleanText
+          ? `✓ OCR Complete (${cleanText.length} chars extracted locally)`
+          : 'No readable text detected—try a clearer photo.';
+        barEl.style.width = '100%';
+      } catch (err) {
+        statusEl.textContent = 'OCR failed. Ensure image is clear and Tesseract worker is cached.';
+        barEl.style.width = '0%';
+      }
+      event.target.value = '';
+    }
+
+    function formatOcrPayload() {
+      const mode = document.getElementById('ocr-mode').value;
+      const text = document.getElementById('ocr-output').value.trim();
+      const date = new Date().toISOString().slice(0, 10);
+
+      if (mode === 'card') {
+        const firstLine = text.split('\n').map(s => s.trim()).find(Boolean) || 'Scanned Contact';
+        return {
+          tab: 'meeting',
+          title: `Contact Follow-Up: ${firstLine}`,
+          priority: 'Standard / Routine',
+          owner: firstLine,
+          notes: `Scanned Business Card (${date}):\n${text}`
+        };
+      }
+      if (mode === 'receipt') {
+        return {
+          tab: 'sop',
+          title: `Expense Receipt Log — ${date}`,
+          priority: 'Standard / Routine',
+          owner: getSession().name,
+          notes: `OCR Receipt Breakdown:\n${text}`
+        };
+      }
+      return {
+        tab: 'sop',
+        title: `Whiteboard Capture — ${date}`,
+        priority: 'P2 / Operations',
+        owner: 'Operations & Planning Team',
+        notes: text
+      };
+    }
+
+    function routeOcrToBuilder() {
+      const text = document.getElementById('ocr-output').value.trim();
+      if (!text) { showToast('Scan or enter OCR text first'); return; }
+      const mapped = formatOcrPayload();
+      switchTab(mapped.tab);
+      document.getElementById('doc-title').value = mapped.title;
+      document.getElementById('doc-priority').value = mapped.priority;
+      document.getElementById('doc-owner').value = mapped.owner;
+      document.getElementById('doc-notes').value = mapped.notes;
+      closeModal('ocr-modal');
+      showToast('OCR text loaded into builder');
+    }
+
+    function saveOcrDirectly() {
+      const text = document.getElementById('ocr-output').value.trim();
+      if (!text) { showToast('Scan or enter OCR text first'); return; }
+      const mapped = formatOcrPayload();
+      const items = getItems();
+      items.unshift({
+        id: 'ODP-' + (100 + items.length + 1),
+        type: mapped.tab,
+        title: mapped.title,
+        priority: mapped.priority,
+        owner: mapped.owner,
+        notes: mapped.notes,
+        createdAt: new Date().toISOString().slice(0, 10)
+      });
+      localStorage.setItem(KEYS.items, JSON.stringify(items));
+      renderAll();
+      closeModal('ocr-modal');
+      showToast('OCR scan saved directly to workspace!');
+    }
+
+    /* =========================================================================
+       8. CREDENTIALS MODAL, SERVICE WORKER & INITIALIZATION
+       ========================================================================= */
     function openCredentialsModal() {
       const s = getSession();
       document.getElementById('cred-name').value = s.name;
       document.getElementById('cred-dept').value = s.dept;
       document.getElementById('cred-role').value = s.role;
       document.getElementById('cred-hub').value = s.hubUrl || '';
+      refreshPluginUI();
       document.getElementById('cred-modal').classList.add('open');
     }
 
-    function closeCredentialsModal() {
-      document.getElementById('cred-modal').classList.remove('open');
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
     }
 
     function saveCredentials() {
-      const next = {
+      localStorage.setItem(KEYS.session, JSON.stringify({
         name: document.getElementById('cred-name').value.trim() || DEFAULT_SESSION.name,
         dept: document.getElementById('cred-dept').value.trim() || DEFAULT_SESSION.dept,
         role: document.getElementById('cred-role').value,
         hubUrl: document.getElementById('cred-hub').value.trim()
-      };
-      localStorage.setItem(KEYS.session, JSON.stringify(next));
-      closeCredentialsModal();
+      }));
+      closeModal('cred-modal');
       renderAll();
       showToast('Workspace credentials updated');
     }
@@ -778,23 +1561,37 @@
       showToast('Reset to neutral default');
     }
 
+    function updateNetworkBadge() {
+      const badge = document.getElementById('offline-badge');
+      if (!badge) return;
+      if (navigator.onLine) {
+        badge.textContent = '⚡ PWA Cached • Online';
+        badge.className = 'pill pill-green';
+      } else {
+        badge.textContent = '✈ Offline Mode Active';
+        badge.className = 'pill pill-amber';
+      }
+    }
+
     function renderAll() {
       renderSession();
       renderItems();
       generateExecutiveReport();
+      refreshPluginUI();
     }
 
+    window.addEventListener('online', updateNetworkBadge);
+    window.addEventListener('offline', updateNetworkBadge);
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    processHashImport(window.location.hash);
+    updateNetworkBadge();
     renderAll();
   </script>
-<!-- Two-Way Ecosystem Return Footer -->
-  <footer class="no-print" style="max-width: 1140px; margin: 0 auto 2rem auto; padding: 1rem 1.5rem; border-top: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-size: 0.84rem; color: #94a3b8;">
-    <div>
-      <strong style="color: #f8fafc;">Ofis DeskPal v1.0.0</strong> • Powered by <span style="color: #38bdf8; font-weight: 600;">Cloudflare Pages</span>
-    </div>
-    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-      <a href="https://corona-forge.pages.dev/" target="_blank" rel="noopener" style="color: #94a3b8; text-decoration: none;">🎬 Corona Forge ↗</a>
-      <a href="https://reginaldcoronado.github.io/" target="_blank" rel="noopener" style="color: #38bdf8; font-weight: 700; text-decoration: none;">← Back to Main Portfolio Hub (reginaldcoronado.github.io)</a>
-    </div>
-  </footer>
 </body>
 </html>

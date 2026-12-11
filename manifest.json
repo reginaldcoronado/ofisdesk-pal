@@ -1,0 +1,20 @@
+{
+  "name": "Ofis DeskPal — Offline Executive & IT Operations Workspace",
+  "short_name": "Ofis DeskPal",
+  "description": "Zero-server offline PWA for SOP & RCA runbooks, Meeting Prep agendas, Deck outlines, Deep Work sprints, QR #import= handoff, and client-side Tesseract.js OCR.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "orientation": "any",
+  "categories": ["productivity", "business", "utilities"],
+  "icons": [
+    {
+      "src": "./og-preview.png",
+      "sizes": "1200x630",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

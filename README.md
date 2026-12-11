@@ -1,88 +1,44 @@
-\# OFIS DESKPAL // Executive \& IT Operations Productivity Workspace
+# OFIS DESKPAL // Offline Executive & IT Operations Productivity Workspace
 
+![Version](https://img.shields.io/badge/version-1.2.0-38bdf8?style=flat-square)
+![Architecture](https://img.shields.io/badge/architecture-Offline%20PWA%20%2F%20Zero--Server-10b981?style=flat-square)
+![Hosting](https://img.shields.io/badge/hosting-Cloudflare%20Pages-f59e0b?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-94a3b8?style=flat-square)
 
+**Ofis DeskPal** (`v1.2.0`) is a zero-server, installable Progressive Web App (PWA) built for **Executive Operations, Service Desk / NOC Leads, and Project Coordinators**. Modeled on our **SiTa v1.6.0** offline-first architecture, it pairs client-side SOP/RCA drafting, Meeting Prep, and Deep Work telemetry with **mobile QR `#import=` handoff (`jsQR`)**, **client-side OCR (`Tesseract.js`)**, and a dormant **`window.OfisDeskPalPlugins`** extension bridge—running 100% locally in your browser.
 
-!\[Version](https://img.shields.io/badge/Version-1.0.0\_Standalone-38bdf8?style=flat-square)
+---
 
-!\[Hosting](https://img.shields.io/badge/Hosting-Cloudflare\_Pages-f97316?style=flat-square)
+## Core Capabilities (`v1.2.0`)
 
-!\[Architecture](https://img.shields.io/badge/Architecture-Zero--Dependency\_HTML5%2FJS-10b981?style=flat-square)
+- **Offline-First PWA (`manifest.json` + `sw.js`):** Caches core HTML/CSS/JS and WASM/JS libraries locally so the entire workspace runs in airplane mode or air-gapped environments.
+- **Mobile QR Handoff (`#import=` + `jsQR`):** Generate instant `#import=` URL-hash QR codes on desktop to beam SOPs, agendas, or Executive Status Briefs to your phone with zero cloud servers—or scan QR codes back via webcam or image upload.
+- **Client-Side OCR Intake (`Tesseract.js`):** Snap or upload photos of **Whiteboards**, **Business Cards**, or **Expense Receipts** to extract text locally in WASM and route directly into your workspace.
+- **Multi-Mode Executive & IT Operations Builder:** Draft, search, filter, edit inline, and export **SOP / RCA Runbooks**, **Meeting Prep Agendas**, and **Presentation Deck Outlines** (`.md`, `.csv`, `.json`, and `@media print` PDF).
+- **Deep Work Focus Sprint Timer:** 25m, 45m, 60m, or custom sprint durations with Web Audio completion chime and cumulative `Xh Ym` telemetry.
+- **Dormant Pro-Lab Plugin Bridge (`window.OfisDeskPalPlugins`):** Clean event-bus and `localStorage` contract (`ofis_plugin_<name>_v1`) ready for private modules in `ofisdesk-pal-pro-lab` without exposing API keys in the public repository.
 
-!\[Privacy](https://img.shields.io/badge/Privacy-100%25\_Client--Side\_Isolated-8b5cf6?style=flat-square)
+---
 
-!\[Export](https://img.shields.io/badge/Export-JSON\_%7C\_CSV\_%7C\_PDF-64748b?style=flat-square)
+## Local Storage & Plugin Bridge Schema
 
-!\[License](https://img.shields.io/badge/License-MIT-6b7280?style=flat-square)
-
-
-
-\*\*Ofis DeskPal\*\* (`v1.0.0`) is a standalone, zero-dependency, browser-based productivity workspace built for \*\*Executive Operations, Service Desk / NOC Leads, and Project Coordinators\*\*. It streamlines \*\*SOP \& Root Cause Analysis (RCA) drafting\*\*, \*\*Meeting Prep agendas\*\*, \*\*Presentation Deck outlines\*\*, \*\*Deep Work focus sprints\*\*, and \*\*one-click Executive Status Reports\*\*—running 100% locally in your browser with zero external servers or tracking cookies.
-
-
-
-\---
-
-
-
-\## Core Capabilities
-
-
-
-\* \*\*Multi-Mode Executive \& IT Operations Builder:\*\* Create, classify (`P1 / Executive`, `P2 / Operations`, `Standard`), and manage \*\*SOP / RCA Runbooks\*\*, \*\*Meeting Prep Agendas\*\*, and \*\*Presentation Deck Outlines\*\* with built-in starter presets.
-
-\* \*\*Deep Work Focus Sprint Timer:\*\* Configurable `25m`, `45m`, and `60m` focus timer with cumulative hours-and-minutes telemetry (`Xh Ym`).
-
-\* \*\*One-Click Executive Status Report:\*\* Automatically compiles active deliverables, stakeholder assignments, and Deep Work focus metrics into a ready-to-copy or print-ready status brief (`@media print`).
-
-\* \*\*White-Label Workspace Credentials Switcher:\*\* Customize Display Name, Department, Role, and an optional external Hub URL (`My Hub ↗`) stored strictly under isolated `ofisdeskpal\_\*` `localStorage` keys.
-
-\* \*\*Portable Data Ownership:\*\* Bidirectional \*\*Export / Import JSON Backup\*\* for transferring workspaces across computers, plus spreadsheet-ready \*\*CSV Export\*\*.
-
-
-
-\---
-
-
-
-\## Local Storage Schema (100% Client-Side Isolated)
-
-
-
-| Storage Key | Purpose |
-
+| Namespace / Hook | Purpose |
 | :--- | :--- |
+| `ofisdeskpal_session_v1` | Active Workspace Credentials (Display Name, Department, Role, optional Hub URL). |
+| `ofisdeskpal_items_v1` | Saved SOPs, RCA runbooks, Meeting Agendas, and Deck Outlines. |
+| `ofisdeskpal_focus_v1` | Cumulative Deep Work focus minutes logged in the browser. |
+| `ofis_plugin_<name>_v1` | Isolated toggle & state storage for external plugins registered via `window.OfisDeskPalPlugins.register(...)`. |
 
-| `ofisdeskpal\_session\_v1` | Active Workspace Credentials (Name, Department, Role, optional Hub URL). |
-
-| `ofisdeskpal\_items\_v1` | Saved SOPs, RCA runbooks, Meeting Agendas, and Deck Outlines. |
-
-| `ofisdeskpal\_focus\_v1` | Cumulative Deep Work focus minutes logged in the browser. |
-
-
-
-\---
-
-
-
-\## Zero-Cost Deployment on Cloudflare Pages (`$0/mo`)
-
-
-
-1\. Push this repository (`reginaldcoronado/ofisdesk-pal`) to GitHub on the `main` branch.
-
-2\. In \*\*Cloudflare Dashboard → Workers \& Pages → Create → Pages → Import an existing Git repository\*\*, select \*\*`ofisdesk-pal`\*\*.
-
-3\. Leave \*\*Build command\*\* blank and set \*\*Build output directory\*\* to `/`.
-
-4\. Click \*\*Save and Deploy\*\* to publish at `https://ofisdesk-pal.pages.dev/`.
-
-
-
-\---
-
-
-
-\## License
-
-Distributed under the \*\*MIT License\*\*.
-
+### Registering a Private Pro-Lab Module (`ofisdesk-pal-pro-lab`)
+```javascript
+window.OfisDeskPalPlugins.register({
+  id: 'ai-brief-polisher',
+  name: 'Local Brief Polisher',
+  version: '1.0.0',
+  init(ctx) {
+    // ctx provides getSession(), getItems(), addItem(), mountSlot(), and toast()
+    window.OfisDeskPalPlugins.on('item:created', item => {
+      console.log('Pro-Lab hook received:', item.id);
+    });
+  }
+});
