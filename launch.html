@@ -2,21 +2,30 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ofis DeskPal — Executive &amp; IT Operations Productivity Workspace</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <title>Ofis DeskPal v1.2.1 — Offline Workspace for Office, Study &amp; IT Operations</title>
+  <meta
+    name="description"
+    content="Zero-install, offline-ready workspace for everyday office tasks, student study sprints, and IT operations SOP & RCA runbooks across laptops, tablets, and phones."
+  />
 
-  <!-- Open Graph / Social Preview Meta Tags -->
+  <!-- Open Graph & Twitter Card Meta Tags -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Ofis DeskPal" />
-  <meta property="og:title" content="Ofis DeskPal — Executive &amp; IT Operations Productivity Workspace" />
-  <meta property="og:description" content="Zero-dependency HTML5/JS workspace for SOP &amp; RCA runbooks, Meeting Prep agendas, Deck outlines, Deep Work sprints, and one-click Executive Status Briefs—100% locally in your browser." />
+  <meta property="og:title" content="Ofis DeskPal v1.2.1 — Office, Student &amp; IT Ops Workspace" />
+  <meta
+    property="og:description"
+    content="Draft SOPs, study outlines, meeting agendas & slide decks, run Deep Work focus sprints, and export one-click briefs—100% locally on laptop, tablet, or phone."
+  />
   <meta property="og:url" content="https://ofisdesk-pal.pages.dev/launch" />
   <meta property="og:image" content="https://ofisdesk-pal.pages.dev/og-preview.png" />
-
-  <!-- Twitter / X Large Summary Card -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Ofis DeskPal — Executive &amp; IT Operations Productivity Workspace" />
-  <meta name="twitter:description" content="Zero-dependency SOP/RCA builder, Meeting Prep studio, Deep Work timer &amp; Executive Status Report generator running 100% locally in your browser." />
+  <meta name="twitter:title" content="Ofis DeskPal v1.2.1 — Office, Student &amp; IT Ops Workspace" />
+  <meta
+    name="twitter:description"
+    content="Offline-capable HTML5 workspace for notes, study timers, SOP/RCA runbooks, meeting prep & instant PDF/CSV/JSON exports."
+  />
   <meta name="twitter:image" content="https://ofisdesk-pal.pages.dev/og-preview.png" />
 
   <style>
@@ -28,170 +37,408 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --accent-hover: #7dd3fc;
       --green: #10b981;
+      --purple: #a78bfa;
+      --amber: #f59e0b;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top, #13233f 0%, var(--bg) 55%);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.08), transparent 45%), var(--bg);
       color: var(--text);
       line-height: 1.6;
-      min-height: 100vh;
+      padding-bottom: env(safe-area-inset-bottom);
+      -webkit-font-smoothing: antialiased;
     }
-    .container {
-      max-width: 980px;
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem max(1.25rem, env(safe-area-inset-left));
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 2.5rem 1.5rem 4rem;
-    }
-    .nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.75rem;
       flex-wrap: wrap;
-      gap: 1rem;
-      margin-bottom: 3rem;
     }
+
     .brand {
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: 0.4px;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.55rem;
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.3px;
+      text-decoration: none;
+      color: var(--text);
     }
-    .brand span { color: var(--accent); }
-    .badge {
-      display: inline-block;
-      font-size: 0.76rem;
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .pill {
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 0.25rem 0.75rem;
+      padding: 0.2rem 0.6rem;
       border-radius: 999px;
       background: rgba(16, 185, 129, 0.14);
       color: #34d399;
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: clamp(1.5rem, 4vw, 3rem) max(1.25rem, env(safe-area-inset-left));
+    }
+
     .hero {
-      text-align: center;
-      max-width: 760px;
-      margin: 0 auto 3rem;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.75), rgba(17, 24, 39, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(1.5rem, 4vw, 3rem);
+      margin-bottom: 2rem;
+      box-shadow: 0 20px 40px rgba(2, 6, 23, 0.45);
     }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      margin-bottom: 1rem;
+    }
+
     .hero h1 {
-      font-size: clamp(2rem, 4vw, 2.85rem);
-      font-weight: 800;
+      font-size: clamp(1.75rem, 4.2vw, 2.85rem);
       line-height: 1.18;
-      margin: 1rem 0;
+      font-weight: 800;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
     }
-    .hero h1 span { color: var(--accent); }
+
+    .hero h1 span {
+      color: var(--accent);
+    }
+
     .hero p {
+      font-size: clamp(0.98rem, 2vw, 1.12rem);
       color: var(--muted);
-      font-size: 1.08rem;
-      margin-bottom: 1.75rem;
+      max-width: 740px;
+      margin-bottom: 1.65rem;
     }
+
     .cta-row {
       display: flex;
-      justify-content: center;
       gap: 0.85rem;
       flex-wrap: wrap;
+      align-items: center;
     }
+
     .btn {
-      display: inline-block;
-      padding: 0.78rem 1.4rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 46px;
+      padding: 0.7rem 1.3rem;
       border-radius: 10px;
+      font-size: 0.94rem;
       font-weight: 700;
-      font-size: 0.95rem;
       text-decoration: none;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
-      transition: transform 0.15s, border-color 0.15s;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
-    .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+
+    .btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
     .btn-primary {
       background: var(--accent);
       color: #082f49;
       border-color: var(--accent);
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1.1rem;
-      margin-bottom: 2.75rem;
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
     }
+
+    .device-strip {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-top: 1.35rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .device-chip {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 0.32rem 0.75rem;
+      border-radius: 8px;
+    }
+
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+    }
+
+    .section-sub {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Audience Persona Grid (Office, Students, IT Ops) */
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .persona-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .persona-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.3rem;
+    }
+
+    .persona-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.4rem;
+      display: inline-block;
+    }
+
+    .persona-card h3 {
+      font-size: 1.05rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .persona-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Core Feature Grid */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 2.25rem;
+    }
+
+    @media (max-width: 720px) {
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 1.35rem;
+      padding: 1.3rem;
     }
+
     .card h3 {
       font-size: 1.02rem;
-      margin-bottom: 0.45rem;
-      color: var(--accent);
+      margin-bottom: 0.4rem;
+      color: var(--text);
     }
+
     .card p {
       font-size: 0.88rem;
       color: var(--muted);
     }
+
+    /* Ecosystem Footer */
     .ecosystem {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.25rem 1.5rem;
+      border-radius: 16px;
+      padding: 1.35rem 1.5rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
       gap: 1rem;
+      flex-wrap: wrap;
     }
-    .ecosystem p { font-size: 0.9rem; color: var(--muted); }
-    .ecosystem strong { color: var(--text); }
+
+    .ecosystem p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .ecosystem strong {
+      color: var(--text);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 520px) {
+      .cta-row .btn,
+      .footer-links .btn {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="nav">
-      <div class="brand">💼 OFIS <span>DESKPAL</span></div>
-      <span class="badge">v1.0.0 • 100% Client-Side &amp; Zero-Tracking</span>
-    </header>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./index.html">
+        💼 OFIS <span>DESKPAL</span>
+        <span class="pill">v1.2.1 OFFLINE PWA</span>
+      </a>
+      <a class="btn btn-primary" style="min-height:40px; padding:0.45rem 0.95rem; font-size:0.85rem;" href="./index.html">
+        Open App →
+      </a>
+    </div>
+  </header>
 
+  <main class="container">
+    <!-- Hero Showcase -->
     <section class="hero">
-      <span class="badge" style="color:#38bdf8; border-color:rgba(56,189,248,0.35); background:rgba(56,189,248,0.12);">Zero-Install Executive &amp; IT Operations Command Center</span>
-      <h1>Runbooks, Agendas &amp; Executive Briefs—<span>Built in Seconds.</span></h1>
+      <span class="eyebrow">Zero-Account • Offline-Ready • 100% Browser-Local</span>
+      <h1>
+        One Fast Workspace for <span>Office Work, Study &amp; IT Operations.</span>
+      </h1>
       <p>
-        Draft P1/P2 SOP &amp; RCA runbooks, structure timed Meeting Prep agendas, run 25m/45m/60m Deep Work sprints, and generate one-click Executive Status Reports—running 100% locally in your browser.
+        Draft structured notes, lecture &amp; slide outlines, timed meeting agendas, and P1/P2 SOP runbooks—paired with a Deep Work sprint timer and one-click PDF, Markdown, CSV, and JSON exports across your laptop, tablet, and phone.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="./index.html">🚀 Launch Ofis DeskPal Workspace</a>
-        <a class="btn" href="https://github.com/reginaldcoronado/ofisdesk-pal" target="_blank" rel="noopener">View Source on GitHub ↗</a>
+        <a class="btn" href="https://github.com/reginaldcoronado/ofisdesk-pal" target="_blank" rel="noopener">
+          View Source on GitHub ↗
+        </a>
+      </div>
+      <div class="device-strip" aria-label="Supported devices and capabilities">
+        <span class="device-chip">💻 Desktop &amp; Laptop Ready</span>
+        <span class="device-chip">📱 Responsive Tablet &amp; Phone UI</span>
+        <span class="device-chip">⚡ Works Offline via Service Worker</span>
+        <span class="device-chip">🔒 Zero Tracking or Cloud Accounts</span>
       </div>
     </section>
 
-    <section class="grid">
-      <div class="card">
-        <h3>📄 SOP &amp; RCA Runbooks</h3>
-        <p>Standardize incident recovery steps, classify P1/P2 priority, and load ready-made operations presets in one click.</p>
+    <!-- Built for Three Daily Workflows -->
+    <h2 class="section-title">Built for Three Everyday Workflows</h2>
+    <p class="section-sub">Switch between templates or customize your workspace role in one click.</p>
+    <section class="persona-grid">
+      <div class="persona-card">
+        <span class="persona-tag" style="color: var(--accent);">Everyday Office Users</span>
+        <h3>📅 Meetings, Action Items &amp; Status Recaps</h3>
+        <p>
+          Structure timed meeting agendas, organize stakeholder follow-ups, and compile clean daily or weekly status briefs ready to copy into email, Teams, or Slack.
+        </p>
       </div>
-      <div class="card">
-        <h3>📅 Meeting &amp; Deck Studio</h3>
-        <p>Turn messy notes into timed meeting agendas and slide-by-slide executive briefing outlines with stakeholder tags.</p>
+      <div class="persona-card">
+        <span class="persona-tag" style="color: var(--purple);">Students &amp; Researchers</span>
+        <h3>🎓 Study Sprints, Notes &amp; Presentation Decks</h3>
+        <p>
+          Break chapters into slide-by-slide presentation outlines, stay locked in with 25m/45m/60m study sprint timers, and export clean Markdown or PDF study sheets.
+        </p>
       </div>
-      <div class="card">
-        <h3>⏱ Deep Work Sprint Timer</h3>
-        <p>Run 25m, 45m, or 60m focus blocks with automatic cumulative hours-and-minutes telemetry.</p>
-      </div>
-      <div class="card">
-        <h3>📦 Portable JSON, CSV &amp; PDF</h3>
-        <p>Export or restore full workspace backups anytime, download CSV logs, or print clean executive PDFs.</p>
+      <div class="persona-card">
+        <span class="persona-tag" style="color: var(--green);">IT &amp; Service Desk Operations</span>
+        <h3>🛠️ P1/P2 SOPs, RCAs &amp; Shift Handoffs</h3>
+        <p>
+          Standardize incident runbooks, classify P1/P2 escalations, log troubleshooting timelines, and transfer workspace backups cleanly between workstations.
+        </p>
       </div>
     </section>
 
+    <!-- Core Capabilities Grid -->
+    <h2 class="section-title">What’s Packed Inside v1.2.1</h2>
+    <p class="section-sub">Lightweight static architecture powered by isolated browser storage.</p>
+    <section class="feature-grid">
+      <div class="card">
+        <h3>📄 Multi-Mode Doc, Meeting &amp; Deck Studio</h3>
+        <p>
+          Create, search, filter, and edit SOPs, study notes, meeting agendas, and presentation deck outlines with starter presets for office, school, and IT workflows.
+        </p>
+      </div>
+      <div class="card">
+        <h3>⏱ Deep Work &amp; Study Sprint Timer</h3>
+        <p>
+          Run 25m, 45m, 60m, or custom focus blocks with live hours-and-minutes telemetry and completion alerts that work seamlessly on desktop and mobile screens.
+        </p>
+      </div>
+      <div class="card">
+        <h3>📦 Portable JSON, Markdown, CSV &amp; PDF</h3>
+        <p>
+          Move your workspace effortlessly between laptop, tablet, and phone via JSON backup/restore, download `.md` or `.csv` files, or print clean executive PDFs.
+        </p>
+      </div>
+      <div class="card">
+        <h3>🔌 Offline Service Worker &amp; Plug-In Ready</h3>
+        <p>
+          Caches core assets locally (`sw.js`) for uninterrupted use on flights, classrooms, or server rooms with zero external tracking cookies.
+        </p>
+      </div>
+    </section>
+
+    <!-- Ecosystem Cross-Link Footer -->
     <footer class="ecosystem">
       <div>
         <p><strong>Part of the Zero-Dependency Web Suite</strong> — Built by Reginald G. Coronado</p>
-        <p>Need browser-based video production &amp; multi-track timeline editing? Try <strong>Corona Forge</strong>.</p>
+        <p>Also explore <strong>Corona Forge</strong> (browser-based multi-track video editor) and the main portfolio hub.</p>
       </div>
-      <a class="btn" href="https://corona-forge.pages.dev/" target="_blank" rel="noopener">Explore Corona Forge ↗</a>
+      <div class="footer-links">
+        <a class="btn" href="https://corona-forge.pages.dev/" target="_blank" rel="noopener">🎬 Corona Forge ↗</a>
+        <a class="btn" href="https://reginaldcoronado.github.io/" target="_blank" rel="noopener">🌐 Main Hub ↗</a>
+      </div>
     </footer>
-  </div>
+  </main>
+
+  <script>
+    // Pre-register Service Worker so visitors landing on /launch have offline support ready
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

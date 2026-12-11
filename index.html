@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ofis DeskPal v1.2.1 — Everyday Office, Student &amp; Operations Workspace</title>
-  <meta name="description" content="Zero-server offline PWA for everyday office tasks, student homework &amp; project scheduling, meeting agendas, focus sprints, QR #import= handoff, and client-side OCR across laptops, tablets, and phones." />
+  <title>Ofis DeskPal v1.3.0 — Adaptive AI Workspace for Office, Students &amp; Ops</title>
+  <meta name="description" content="Zero-server offline PWA with a built-in Adaptive AI Copilot that learns your workflow habits locally—built for office teams, students, and IT operations across laptops, tablets, and phones." />
   <meta name="theme-color" content="#0b1120" />
   <link rel="manifest" href="./manifest.json" />
 
   <!-- Open Graph & Twitter Card Meta Tags -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Ofis DeskPal" />
-  <meta property="og:title" content="Ofis DeskPal — Everyday Office, Student &amp; Operations Workspace" />
-  <meta property="og:description" content="Plan daily office work, schedule student homework &amp; group projects, run focus sprints, scan notes with OCR, and transfer across laptop, tablet, or phone via QR—100% offline." />
+  <meta property="og:title" content="Ofis DeskPal v1.3.0 — Adaptive Local AI Workspace" />
+  <meta property="og:description" content="Built-in private AI Copilot that adapts to your office tasks, student study schedules, or IT runbooks—100% locally in your browser." />
   <meta property="og:url" content="https://ofisdesk-pal.pages.dev/" />
   <meta property="og:image" content="https://ofisdesk-pal.pages.dev/og-preview.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Ofis DeskPal — Everyday Office, Student &amp; Operations Workspace" />
-  <meta name="twitter:description" content="Zero-server offline PWA for office professionals, students, and operations teams on laptop, tablet, or phone." />
+  <meta name="twitter:title" content="Ofis DeskPal v1.3.0 — Adaptive Local AI Workspace" />
+  <meta name="twitter:description" content="Adaptive local AI assistant, focus timer, QR handoff & OCR scanner for laptop, tablet, and phone." />
   <meta name="twitter:image" content="https://ofisdesk-pal.pages.dev/og-preview.png" />
 
   <!-- Open-Source Client-Side Libraries (Apache-2.0) -->
@@ -89,6 +89,11 @@
       border-color: rgba(245, 158, 11, 0.35);
       background: rgba(245, 158, 11, 0.12);
     }
+    .pill-ai {
+      color: #e9d5ff;
+      border-color: rgba(167, 139, 250, 0.45);
+      background: rgba(167, 139, 250, 0.16);
+    }
     .nav-actions {
       display: flex;
       align-items: center;
@@ -132,10 +137,10 @@
       color: #fbbf24;
       border-color: rgba(245, 158, 11, 0.4);
     }
-    .btn-help {
-      background: rgba(167, 139, 250, 0.18);
-      color: #ddd6fe;
-      border-color: rgba(167, 139, 250, 0.5);
+    .btn-ai {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.24), rgba(56, 189, 248, 0.22));
+      color: #f3e8ff;
+      border-color: rgba(167, 139, 250, 0.55);
       font-weight: 700;
     }
     .container {
@@ -146,7 +151,7 @@
 
     /* Guided Quick-Start Banner */
     .guide-banner {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(167, 139, 250, 0.12));
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(167, 139, 250, 0.14));
       border: 1px solid rgba(56, 189, 248, 0.35);
       border-radius: 14px;
       padding: 1rem 1.2rem;
@@ -185,7 +190,7 @@
       padding: 0.95rem 1.1rem;
     }
     .stat-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .stat-val { font-size: 1.4rem; font-weight: 800; margin-top: 0.15rem; color: var(--text); }
+    .stat-val { font-size: 1.35rem; font-weight: 800; margin-top: 0.15rem; color: var(--text); }
 
     .workspace-grid {
       display: grid;
@@ -264,6 +269,48 @@
       .container { padding: 0.9rem; }
     }
 
+    /* Adaptive AI Copilot Card */
+    .ai-copilot-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.95), rgba(30, 27, 75, 0.65));
+      border: 1px solid rgba(167, 139, 250, 0.45);
+      border-radius: 14px;
+      padding: 1.15rem;
+    }
+    .ai-insight-box {
+      background: rgba(11, 17, 32, 0.78);
+      border: 1px solid rgba(167, 139, 250, 0.3);
+      border-radius: 10px;
+      padding: 0.75rem 0.9rem;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      margin-bottom: 0.75rem;
+    }
+    .ai-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+    .ai-chips button {
+      font-size: 0.76rem;
+      min-height: 32px;
+      padding: 0.3rem 0.65rem;
+      border-color: rgba(167, 139, 250, 0.4);
+    }
+    .ai-reply {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 0.75rem;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      min-height: 64px;
+      max-height: 180px;
+      overflow-y: auto;
+      margin-top: 0.6rem;
+    }
+
     .next-step-hint {
       margin-top: 0.85rem;
       padding: 0.65rem 0.85rem;
@@ -330,8 +377,8 @@
       font-size: 0.8rem;
       white-space: pre-wrap;
       color: #e2e8f0;
-      min-height: 165px;
-      max-height: 275px;
+      min-height: 155px;
+      max-height: 250px;
       overflow-y: auto;
     }
 
@@ -467,7 +514,7 @@
     }
     @media print {
       body { background: #ffffff; color: #0f172a; }
-      .topbar, .no-print, button, .tabs, .ecosystem-footer, .guide-banner, .next-step-hint { display: none !important; }
+      .topbar, .no-print, button, .tabs, .ecosystem-footer, .guide-banner, .next-step-hint, .ai-copilot-card { display: none !important; }
       .panel, .stat-card, .item-card, .report-preview {
         background: #ffffff !important;
         color: #0f172a !important;
@@ -481,13 +528,13 @@
   <header class="topbar no-print">
     <div class="brand">
       💼 OFIS <span>DESKPAL</span>
-      <span class="pill">v1.2.1 OFFLINE PWA</span>
+      <span class="pill">v1.3.0 ADAPTIVE AI</span>
       <span class="pill pill-green" id="session-badge">Workspace Lead • Office &amp; Ops</span>
       <span class="pill pill-amber" id="offline-badge">⚡ Ready Offline</span>
     </div>
     <div class="nav-actions">
       <a id="custom-hub-link" class="btn-link" href="#" target="_blank" rel="noopener" style="display:none;">My Hub ↗</a>
-      <button class="btn-help" onclick="openHelpModal()">❓ How-To / Help</button>
+      <button class="btn-ai" onclick="openHelpModal()">❓ How-To / Help</button>
       <button class="btn-amber" onclick="openOcrModal()">📷 Scan OCR</button>
       <button class="btn-green" onclick="openQrModal()">📱 QR Handoff</button>
       <button onclick="openCredentialsModal()">⚙️ Profile</button>
@@ -502,15 +549,15 @@
     <!-- Beginner-Friendly Quick-Start & Persona Strip -->
     <section class="guide-banner no-print">
       <div class="guide-banner-text">
-        <h1>Your All-in-One Desk for Office Work, Student Projects &amp; Daily Focus</h1>
-        <p>Works offline on laptops, tablets, and phones—zero sign-up required. Pick a quick starter below or tap <strong>❓ How-To / Help</strong> for a 60-second tour.</p>
+        <h1>Adaptive AI Desk for Office Teams, Students &amp; Operations</h1>
+        <p>Learns your preferred sprint length, categories, and writing style 100% locally on your laptop, tablet, or phone—zero accounts or cloud servers.</p>
       </div>
       <div class="quick-role-pills">
-        <button onclick="applyQuickStart('office')">🏢 Office Daily Tasks</button>
-        <button onclick="applyQuickStart('student_hw')">🎓 Student Homework Plan</button>
-        <button onclick="applyQuickStart('student_group')">📚 Group Project Schedule</button>
+        <button onclick="applyQuickStart('office')">🏢 Office Tasks</button>
+        <button onclick="applyQuickStart('student_hw')">🎓 Student Homework</button>
+        <button onclick="applyQuickStart('student_group')">📚 Group Project</button>
         <button onclick="applyQuickStart('rca')">🛠️ IT / Ops Runbook</button>
-        <button class="btn-help" onclick="openHelpModal()">❓ Guide</button>
+        <button class="btn-ai" onclick="openHelpModal()">❓ 60s Tour</button>
       </div>
     </section>
 
@@ -528,8 +575,8 @@
         <div class="stat-val" id="stat-focus">0m</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Device &amp; Privacy Status</div>
-        <div class="stat-val" id="stat-storage" style="font-size:1.02rem; color:#34d399; padding-top:0.35rem;">100% Local • 0 Plugins</div>
+        <div class="stat-label">Adaptive AI Memory</div>
+        <div class="stat-val" id="stat-ai-level" style="font-size:1.02rem; color:#e9d5ff; padding-top:0.35rem;">Level 1 • Learning Habits</div>
       </div>
     </section>
 
@@ -588,8 +635,11 @@
         </div>
 
         <div class="field">
-          <label for="doc-notes" id="label-notes">Checklist Steps, Study Beats, or Notes</label>
-          <textarea id="doc-notes" placeholder="1. Gather notes or scan whiteboard/handout with Scan OCR&#10;2. Complete main draft during a 25-minute Focus Sprint&#10;3. Review, check off done, or send to phone via QR Handoff"></textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem; flex-wrap:wrap; gap:0.4rem;">
+            <label for="doc-notes" id="label-notes" style="margin-bottom:0;">Checklist Steps, Study Beats, or Notes</label>
+            <button type="button" class="btn-ai no-print" style="min-height:28px; padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="aiStructureBuilderNotes()">✨ AI Structure &amp; Polish Notes</button>
+          </div>
+          <textarea id="doc-notes" placeholder="Paste rough notes or type a quick topic—then click '✨ AI Structure & Polish Notes' or '+ Save to My List'..."></textarea>
         </div>
 
         <div class="no-print" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
@@ -599,7 +649,7 @@
         </div>
 
         <div class="next-step-hint no-print" id="next-step-hint">
-          💡 <strong>What to do next:</strong> Type a title above (or click <strong>Fill Template</strong>), tap <strong>+ Save to My List</strong>, then start a <strong>25m Focus Sprint</strong> on the right!
+          💡 <strong>What to do next:</strong> Type a title above (or click <strong>Fill Template</strong>), tap <strong>+ Save to My List</strong>, or ask the <strong>DeskPal AI Copilot</strong> on the right to plan your next move!
         </div>
 
         <!-- Live Search & Filter Bar -->
@@ -624,8 +674,34 @@
         <div class="item-list" id="workspace-items"></div>
       </section>
 
-      <!-- Right Column: Focus Timer, Summary Brief & Pro-Lab Plugin Slot -->
+      <!-- Right Column: Adaptive AI Copilot, Focus Timer & Summary Brief -->
       <section style="display:flex; flex-direction:column; gap:1.25rem;">
+        <!-- NEW: Built-In Adaptive DeskPal AI Copilot -->
+        <div class="ai-copilot-card no-print">
+          <div class="panel-header" style="border-bottom-color:rgba(167,139,250,0.3); margin-bottom:0.75rem;">
+            <h2>🧠 DeskPal Adaptive AI Copilot</h2>
+            <span class="pill pill-ai" id="ai-persona-tag">100% Private Local AI</span>
+          </div>
+
+          <div class="ai-insight-box" id="ai-live-insight">
+            Analyzing your workspace habits...
+          </div>
+
+          <div class="ai-chips">
+            <button onclick="runAiAction('next')">🎯 What should I do next?</button>
+            <button onclick="runAiAction('plan')">🪄 Auto-Draft Plan in Form</button>
+            <button onclick="runAiAction('study_break')">⏱ Break Down Into Sprints</button>
+            <button onclick="runAiAction('polish_brief')">✍️ Polish Summary Tone</button>
+          </div>
+
+          <div style="display:flex; gap:0.45rem;">
+            <input type="text" id="ai-prompt-input" placeholder="Ask DeskPal AI (e.g., 'Plan my biology exam' or 'Draft client agenda')..." onkeydown="if(event.key==='Enter') handleAiPrompt()" />
+            <button class="btn-ai" onclick="handleAiPrompt()">Ask</button>
+          </div>
+
+          <div class="ai-reply" id="ai-reply-box">Ready! Ask me to organize messy notes, break homework or office projects into timed focus blocks, or recommend your top priority based on your habits.</div>
+        </div>
+
         <div class="panel">
           <div class="panel-header">
             <h2><span class="step-badge">2</span> Study &amp; Deep Work Focus Timer</h2>
@@ -673,39 +749,39 @@
         <h3>❓ How to Use Ofis DeskPal (60-Second Guide)</h3>
         <span class="pill pill-green">Works 100% Offline</span>
       </div>
-      <p><strong>Ofis DeskPal</strong> is your personal, no-login planner and workspace. Everything saves privately right inside your browser on your laptop, tablet, or phone.</p>
+      <p><strong>Ofis DeskPal</strong> is your personal, no-login planner with a built-in <strong>Adaptive AI Copilot</strong>. Everything learns and saves privately right inside your browser on your laptop, tablet, or phone.</p>
 
       <div class="help-grid">
         <div class="help-card">
-          <h4>1️⃣ Add Your Work or Homework</h4>
+          <h4>1️⃣ Add Work, Homework, or Use AI</h4>
           <ul>
             <li>Pick a tab: <strong>Tasks / Homework / SOP</strong>, <strong>Schedule / Meeting</strong>, or <strong>Project / Deck</strong>.</li>
-            <li>Not sure where to start? Click <strong>Fill Template</strong> to load a ready-made checklist.</li>
-            <li>Tap <strong>+ Save to My List</strong>, check off (<strong>✓</strong>) finished items, or download any item as a <strong>.md</strong> file.</li>
+            <li>Type a rough idea and click <strong>✨ AI Structure &amp; Polish Notes</strong>—or ask the <strong>DeskPal AI Copilot</strong> to auto-draft a full plan for you.</li>
+            <li>Tap <strong>+ Save to My List</strong> and check off (<strong>✓</strong>) completed items.</li>
           </ul>
         </div>
 
         <div class="help-card">
-          <h4>2️⃣ Stay Focused with Sprints</h4>
+          <h4>2️⃣ Adaptive AI That Learns Your Style</h4>
           <ul>
-            <li>Use <strong>25m</strong> (classic Pomodoro study/task burst), <strong>45m</strong>, or <strong>60m</strong>—or type any custom minutes.</li>
-            <li>A gentle chime plays when time is up and adds your minutes to <strong>Focus Time Completed</strong>.</li>
+            <li>The AI tracks your favorite sprint duration, top subjects/teams, and peak work hours locally (<code>ofisdeskpal_ai_memory_v1</code>).</li>
+            <li>Switch your role in <strong>⚙️ Profile</strong> (<em>Office</em>, <em>Student</em>, or <em>IT Ops</em>) and the AI automatically adapts its tone and templates.</li>
           </ul>
         </div>
 
         <div class="help-card">
-          <h4>3️⃣ Switch Between Laptop, Tablet &amp; Phone</h4>
+          <h4>3️⃣ Laptop ↔ Tablet &amp; Phone Handoff</h4>
           <ul>
-            <li><strong>📱 QR Handoff:</strong> Click <strong>QR Handoff</strong> on your laptop and scan the code with your phone/tablet camera to copy your list over with zero cloud accounts!</li>
-            <li><strong>📷 Scan OCR:</strong> Snap a photo of a classroom whiteboard, handout, business card, or receipt to turn it into editable text offline.</li>
+            <li><strong>📱 QR Handoff:</strong> Click <strong>QR Handoff</strong> on your laptop and scan the code with your phone/tablet camera to copy your list over with zero cloud accounts.</li>
+            <li><strong>📷 Scan OCR:</strong> Snap a photo of a classroom whiteboard, handout, business card, or receipt to extract text offline.</li>
           </ul>
         </div>
 
         <div class="help-card">
-          <h4>4️⃣ Install as an App &amp; Back Up</h4>
+          <h4>4️⃣ Install Offline &amp; Reset AI Memory</h4>
           <ul>
-            <li><strong>Install Offline:</strong> In Chrome/Edge click the <strong>Install</strong> icon in the address bar; on iPhone/iPad Safari tap <strong>Share → Add to Home Screen</strong>.</li>
-            <li><strong>Safe Backups:</strong> Click <strong>⬇ JSON</strong> anytime to save a backup file you can restore on any device with <strong>⬆ Import</strong>.</li>
+            <li><strong>Install App:</strong> In Chrome/Edge click <strong>Install</strong> in the address bar; on iPhone/iPad Safari tap <strong>Share → Add to Home Screen</strong>.</li>
+            <li><strong>Backups &amp; Privacy:</strong> Click <strong>⬇ JSON</strong> anytime for a portable backup, or reset learned AI habits inside <strong>⚙️ Profile</strong>.</li>
           </ul>
         </div>
       </div>
@@ -723,11 +799,11 @@
     </div>
   </div>
 
-  <!-- Modal 1: Workspace Profile & Credentials -->
+  <!-- Modal 1: Workspace Profile, Credentials & AI Memory Controls -->
   <div class="modal-backdrop" id="cred-modal">
     <div class="modal">
-      <h3>⚙️ Workspace Profile &amp; Persona</h3>
-      <p>Personalize your header badge and summary signature. Stored 100% locally in your browser under <code>ofisdeskpal_session_v1</code>.</p>
+      <h3>⚙️ Workspace Profile &amp; Adaptive AI Memory</h3>
+      <p>Personalize how DeskPal AI addresses you and tailors your templates. Stored 100% locally in your browser.</p>
       <div class="field">
         <label for="cred-name">Your Name or Nickname</label>
         <input type="text" id="cred-name" placeholder="Workspace Lead" />
@@ -738,7 +814,7 @@
           <input type="text" id="cred-dept" placeholder="Office &amp; Operations" />
         </div>
         <div class="field">
-          <label for="cred-role">Mode / Role</label>
+          <label for="cred-role">Adaptive AI Persona Mode</label>
           <select id="cred-role">
             <option value="Busy Office Professional">Busy Office Professional</option>
             <option value="Student / Academic">Student / Academic</option>
@@ -753,10 +829,14 @@
         <input type="url" id="cred-hub" placeholder="https://classroom.google.com or https://example.com" />
       </div>
       <div style="font-size:0.78rem; color:var(--muted); margin-bottom:0.85rem;">
-        <strong>Pro-Lab Bridge:</strong> <span id="plugin-registry-summary">0 plugins mounted (window.OfisDeskPalPlugins ready)</span>
+        <div><strong>Adaptive AI Memory:</strong> <span id="ai-memory-summary">Learning from your activity...</span></div>
+        <div style="margin-top:0.25rem;"><strong>Pro-Lab Bridge:</strong> <span id="plugin-registry-summary">0 plugins mounted (window.OfisDeskPalPlugins ready)</span></div>
       </div>
       <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap;">
-        <button onclick="resetCredentials()">Reset Default</button>
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button onclick="resetCredentials()">Reset Profile</button>
+          <button onclick="resetAiMemory()">Reset AI Memory</button>
+        </div>
         <div style="display:flex; gap:0.5rem;">
           <button onclick="closeModal('cred-modal')">Cancel</button>
           <button class="btn-primary" onclick="saveCredentials()">Save Profile</button>
@@ -844,11 +924,11 @@
 
   <footer class="ecosystem-footer no-print">
     <div>
-      <strong style="color:#f8fafc;">Ofis DeskPal v1.2.1</strong> • Offline PWA for Laptop, Tablet &amp; Phone • Powered by
+      <strong style="color:#f8fafc;">Ofis DeskPal v1.3.0</strong> • Adaptive Offline AI PWA • Powered by
       <span style="color:#38bdf8; font-weight:600;">Cloudflare Pages</span>
     </div>
     <div style="display:flex; gap:1rem; flex-wrap:wrap;">
-      <a href="#" onclick="openHelpModal(); return false;" style="color:#ddd6fe; font-weight:600; text-decoration:none;">❓ How-To Guide</a>
+      <a href="#" onclick="openHelpModal(); return false;" style="color:#e9d5ff; font-weight:600; text-decoration:none;">❓ How-To Guide</a>
       <a href="https://corona-forge.pages.dev/" target="_blank" rel="noopener" style="color:#94a3b8; text-decoration:none;">🎬 Corona Forge ↗</a>
       <a href="https://reginaldcoronado.github.io/" target="_blank" rel="noopener" style="color:#38bdf8; font-weight:700; text-decoration:none;">← Back to Main Portfolio Hub (reginaldcoronado.github.io)</a>
     </div>
@@ -863,6 +943,7 @@
       items: 'ofisdeskpal_items_v1',
       focus: 'ofisdeskpal_focus_v1',
       onboarded: 'ofisdeskpal_onboarded_v1',
+      aiMemory: 'ofisdeskpal_ai_memory_v1',
       pluginPrefix: 'ofis_plugin_'
     };
     const DEFAULT_SESSION = {
@@ -908,7 +989,7 @@
         owner: 'Office / Study Workspace',
         dueDate: new Date().toISOString().slice(0, 10),
         done: false,
-        notes: '1. Tap "❓ How-To / Help" anytime for a 60-second walkthrough.\n2. Pick a template above for Office Tasks, Student Homework, or IT Runbooks.\n3. Run a 25m Focus Sprint and transfer to your phone/tablet via 📱 QR Handoff.',
+        notes: '1. Tap "❓ How-To / Help" anytime for a 60-second walkthrough.\n2. Ask the DeskPal Adaptive AI Copilot to organize notes or plan your study/work sprint.\n3. Transfer to your phone or tablet anytime via 📱 QR Handoff.',
         createdAt: new Date().toISOString().slice(0, 10)
       }];
       localStorage.setItem(KEYS.items, JSON.stringify(seed));
@@ -926,7 +1007,249 @@
     }
 
     /* =========================================================================
-       2. HOW-TO / HELP GUIDE MODAL (MODELED ON SiTa)
+       2. ADAPTIVE LOCAL AI ENGINE (HABIT LEARNER + SMART SYNTHESIZER)
+       ========================================================================= */
+    function getAiMemory() {
+      const base = {
+        interactions: 0,
+        tabCounts: { sop: 0, meeting: 0, deck: 0 },
+        sprintPrefs: { 25: 1, 45: 0, 60: 0 },
+        topOwners: {},
+        topKeywords: {},
+        activeHours: {},
+        briefTone: 'balanced'
+      };
+      try {
+        const parsed = JSON.parse(localStorage.getItem(KEYS.aiMemory) || '{}');
+        return {
+          ...base,
+          ...parsed,
+          tabCounts: { ...base.tabCounts, ...(parsed.tabCounts || {}) },
+          sprintPrefs: { ...base.sprintPrefs, ...(parsed.sprintPrefs || {}) },
+          topOwners: parsed.topOwners || {},
+          topKeywords: parsed.topKeywords || {},
+          activeHours: parsed.activeHours || {}
+        };
+      } catch {
+        return base;
+      }
+    }
+
+    function recordAiSignal(signal) {
+      const mem = getAiMemory();
+      mem.interactions += 1;
+      const hour = String(new Date().getHours());
+      mem.activeHours[hour] = (mem.activeHours[hour] || 0) + 1;
+
+      if (signal.tab) mem.tabCounts[signal.tab] = (mem.tabCounts[signal.tab] || 0) + 1;
+      if (signal.sprintMin) mem.sprintPrefs[signal.sprintMin] = (mem.sprintPrefs[signal.sprintMin] || 0) + 1;
+      if (signal.owner) {
+        const cleanOwner = signal.owner.trim();
+        if (cleanOwner) mem.topOwners[cleanOwner] = (mem.topOwners[cleanOwner] || 0) + 1;
+      }
+      if (signal.text) {
+        const stop = new Set(['the', 'and', 'for', 'with', 'plan', 'task', 'notes', 'daily', 'sample', 'this', 'that', 'from']);
+        signal.text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).forEach(w => {
+          if (w.length >= 4 && !stop.has(w)) {
+            mem.topKeywords[w] = (mem.topKeywords[w] || 0) + 1;
+          }
+        });
+      }
+      if (signal.briefTone) mem.briefTone = signal.briefTone;
+
+      localStorage.setItem(KEYS.aiMemory, JSON.stringify(mem));
+      refreshAiInsights();
+    }
+
+    function getTopKey(obj, fallback) {
+      const entries = Object.entries(obj || {}).sort((a, b) => b[1] - a[1]);
+      return entries.length ? entries[0][0] : fallback;
+    }
+
+    function refreshAiInsights() {
+      const mem = getAiMemory();
+      const s = getSession();
+      const items = getItems();
+      const openItems = items.filter(i => !i.done);
+      const urgentOpen = openItems.filter(i => i.priority.includes('High'));
+      const favSprint = getTopKey(mem.sprintPrefs, '25');
+      const favOwner = getTopKey(mem.topOwners, s.dept || 'Personal Workspace');
+      const level = Math.min(5, 1 + Math.floor(mem.interactions / 4));
+
+      const levelBadge = document.getElementById('stat-ai-level');
+      if (levelBadge) levelBadge.textContent = `Level ${level} • ${mem.interactions} Signals`;
+
+      const insightBox = document.getElementById('ai-live-insight');
+      if (insightBox) {
+        const focusAdvice = urgentOpen.length
+          ? `You have <strong>${urgentOpen.length} High-Urgency item(s)</strong> open—starting with <em>"${escapeHtml(urgentOpen[0].title)}"</em>.`
+          : openItems.length
+            ? `You have <strong>${openItems.length} open item(s)</strong> ready for a <strong>${favSprint}m</strong> focus block.`
+            : `All caught up! Ask me below to draft your next study plan, meeting agenda, or task list.`;
+
+        insightBox.innerHTML = `<strong>Hi ${escapeHtml(s.name)} (${escapeHtml(s.role)}):</strong> Based on your local habits, your sweet-spot sprint is <strong>${favSprint}m</strong> and your top focus area is <strong>${escapeHtml(favOwner)}</strong>. ${focusAdvice}`;
+      }
+
+      const memSummary = document.getElementById('ai-memory-summary');
+      if (memSummary) {
+        memSummary.textContent = `Level ${level} (${mem.interactions} local observations • Preferred sprint: ${favSprint}m • Top context: ${favOwner})`;
+      }
+    }
+
+    function aiStructureBuilderNotes() {
+      const title = document.getElementById('doc-title').value.trim();
+      const raw = document.getElementById('doc-notes').value.trim();
+      const s = getSession();
+      const isStudent = s.role.toLowerCase().includes('student');
+
+      if (!title && !raw) {
+        showToast('Enter a title or rough notes first so AI can structure them');
+        return;
+      }
+
+      recordAiSignal({ tab: activeTab, text: `${title} ${raw}` });
+
+      // Split raw text into clean, numbered actionable beats
+      const lines = raw
+        ? raw.split(/\r?\n|[.;]+/).map(l => l.replace(/^[\d\-•*.)\s]+/, '').trim()).filter(Boolean)
+        : [];
+
+      let structured = [];
+      if (lines.length >= 2) {
+        structured = lines.map((line, idx) => `${idx + 1}. ${line.charAt(0).toUpperCase() + line.slice(1)}`);
+      } else {
+        const subject = title || raw;
+        if (activeTab === 'meeting') {
+          structured = [
+            `00-05m: Kickoff & goal alignment on "${subject}"`,
+            `05-20m: Core review, key questions & blocker resolution`,
+            `20-25m: Confirm next action items, owners & due dates`
+          ];
+        } else if (activeTab === 'deck') {
+          structured = [
+            `Slide 1: Title & Core Objective — ${subject}`,
+            `Slide 2: Key Findings, Evidence & Current Progress`,
+            `Slide 3: Next Steps, Timeline & Takeaways`
+          ];
+        } else if (isStudent) {
+          structured = [
+            `1. Review class notes & rubric requirements for "${subject}"`,
+            `2. Complete core reading / problem-solving in a 25m Pomodoro block`,
+            `3. Self-quiz key concepts, proofread & verify submission deadline`
+          ];
+        } else {
+          structured = [
+            `1. Gather inputs & confirm scope for "${subject}"`,
+            `2. Execute primary deliverable during a focused work sprint`,
+            `3. Verify quality, update stakeholders & mark complete`
+          ];
+        }
+      }
+
+      if (!title && raw) {
+        document.getElementById('doc-title').value = raw.slice(0, 56);
+      }
+      if (!document.getElementById('doc-owner').value.trim()) {
+        document.getElementById('doc-owner').value = getTopKey(getAiMemory().topOwners, s.dept || 'Self');
+      }
+      document.getElementById('doc-notes').value = structured.join('\n');
+      showToast('✨ AI structured your notes into clear action steps!');
+    }
+
+    function runAiAction(mode, customTopic) {
+      const mem = getAiMemory();
+      const s = getSession();
+      const items = getItems();
+      const openItems = items.filter(i => !i.done);
+      const favSprint = parseInt(getTopKey(mem.sprintPrefs, '25'), 10) || 25;
+      const favOwner = getTopKey(mem.topOwners, s.dept || 'Personal Workspace');
+      const isStudent = s.role.toLowerCase().includes('student');
+      const replyBox = document.getElementById('ai-reply-box');
+
+      recordAiSignal({ text: customTopic || mode });
+
+      if (mode === 'next') {
+        if (!openItems.length) {
+          replyBox.textContent = `🎯 Next Move: Your list is clear! Click "🪄 Auto-Draft Plan in Form" to generate a tailored ${isStudent ? 'study & assignment' : 'daily action'} checklist for ${favOwner}.`;
+          return;
+        }
+        const sorted = [...openItems].sort((a, b) => {
+          const score = p => p.includes('High') ? 3 : p.includes('Normal') ? 2 : 1;
+          return score(b.priority) - score(a.priority);
+        });
+        const top = sorted[0];
+        setTimerMinutes(favSprint);
+        replyBox.textContent = `🎯 Recommended Priority: "${top.title}" (${top.priority}${top.dueDate ? ` • Due ${top.dueDate}` : ''}).\n\nI automatically tuned your Focus Timer to your preferred ${favSprint}m sprint length. Hit ▶ Start below when ready!`;
+        showToast(`AI picked "${top.title}" & set ${favSprint}m sprint`);
+        return;
+      }
+
+      if (mode === 'plan') {
+        const topic = (customTopic || document.getElementById('doc-title').value || (isStudent ? 'Course Assignment & Exam Prep' : 'Priority Operations & Follow-Up Plan')).trim();
+        const lower = topic.toLowerCase();
+        const targetTab = (lower.includes('meeting') || lower.includes('sync') || lower.includes('schedule') || lower.includes('class'))
+          ? 'meeting'
+          : (lower.includes('deck') || lower.includes('slide') || lower.includes('presentation'))
+            ? 'deck'
+            : 'sop';
+
+        switchTab(targetTab);
+        document.getElementById('doc-title').value = topic;
+        document.getElementById('doc-priority').value = (lower.includes('urgent') || lower.includes('exam') || lower.includes('p1') || lower.includes('due'))
+          ? 'High / Due Soon'
+          : 'Normal / Active';
+        document.getElementById('doc-owner').value = favOwner;
+        document.getElementById('doc-due').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('doc-notes').value = '';
+        aiStructureBuilderNotes();
+
+        replyBox.textContent = `🪄 Drafted a tailored ${targetTab.toUpperCase()} plan for "${topic}" using your ${s.role} profile and saved context (${favOwner}). Review on the left and tap "+ Save to My List"!`;
+        return;
+      }
+
+      if (mode === 'study_break') {
+        const target = openItems[0] ? openItems[0].title : (document.getElementById('doc-title').value.trim() || 'your current project');
+        setTimerMinutes(favSprint);
+        replyBox.textContent = `⏱ Sprint Breakdown for "${target}":\n• Sprint 1 (${favSprint}m): Outline & gather source notes/files\n• Break (5m): Stretch & hydrate\n• Sprint 2 (${favSprint}m): Complete main draft & verify checklist\n\nTimer is set to ${favSprint}m—click ▶ Start to begin Sprint 1!`;
+        return;
+      }
+
+      if (mode === 'polish_brief') {
+        const nextTone = mem.briefTone === 'executive' ? 'student' : mem.briefTone === 'student' ? 'balanced' : 'executive';
+        recordAiSignal({ briefTone: nextTone });
+        generateExecutiveReport();
+        replyBox.textContent = `✍️ Switched Shareable Summary style to "${nextTone.toUpperCase()}" tone and refreshed Section 3 below!`;
+        showToast(`Summary tone adapted to ${nextTone}`);
+      }
+    }
+
+    function handleAiPrompt() {
+      const input = document.getElementById('ai-prompt-input');
+      const prompt = input.value.trim();
+      if (!prompt) return;
+      input.value = '';
+      const lower = prompt.toLowerCase();
+
+      if (lower.includes('next') || lower.includes('what should') || lower.includes('focus')) {
+        runAiAction('next', prompt);
+      } else if (lower.includes('sprint') || lower.includes('pomodoro') || lower.includes('break')) {
+        runAiAction('study_break', prompt);
+      } else if (lower.includes('brief') || lower.includes('summary') || lower.includes('tone')) {
+        runAiAction('polish_brief', prompt);
+      } else {
+        runAiAction('plan', prompt);
+      }
+    }
+
+    function resetAiMemory() {
+      localStorage.removeItem(KEYS.aiMemory);
+      refreshAiInsights();
+      document.getElementById('ai-reply-box').textContent = 'AI habit memory cleared! I will start learning fresh from your next actions.';
+      showToast('Adaptive AI memory reset');
+    }
+
+    /* =========================================================================
+       3. HOW-TO / HELP GUIDE MODAL (MODELED ON SiTa)
        ========================================================================= */
     function openHelpModal() {
       document.getElementById('help-modal').classList.add('open');
@@ -944,12 +1267,12 @@
       loadSelectedPreset();
       document.getElementById('doc-title').focus();
       document.getElementById('next-step-hint').innerHTML =
-        '✅ <strong>Template loaded!</strong> Customize any details above, then tap <strong>+ Save to My List</strong> to lock it into your workspace.';
+        '✅ <strong>Template loaded!</strong> Customize any details above, click <strong>✨ AI Structure &amp; Polish Notes</strong>, or tap <strong>+ Save to My List</strong>.';
     }
 
     /* =========================================================================
-       3. DORMANT PLUGIN BRIDGE CONTRACT (window.OfisDeskPalPlugins)
-       Designed for private extensions in ofisdesk-pal-pro-lab
+       4. DORMANT PLUGIN BRIDGE CONTRACT (window.OfisDeskPalPlugins)
+       Supports private extensions & optional Transformers.js neural models
        ========================================================================= */
     (function initPluginBridge() {
       const registry = new Map();
@@ -964,7 +1287,7 @@
       }
 
       window.OfisDeskPalPlugins = {
-        version: '1.2.1',
+        version: '1.3.0',
         storagePrefix: KEYS.pluginPrefix,
         register(plugin) {
           if (!plugin || !plugin.id) throw new Error('Plugin requires an id');
@@ -1004,6 +1327,7 @@
             getSession,
             getItems,
             getFocusMinutes,
+            getAiMemory,
             addItem(item) {
               const items = getItems();
               const next = {
@@ -1032,19 +1356,18 @@
     function refreshPluginUI() {
       const plugins = window.OfisDeskPalPlugins ? window.OfisDeskPalPlugins.list() : [];
       const activeCount = plugins.filter(p => p.enabled).length;
-      document.getElementById('stat-storage').textContent = `100% Local • ${activeCount} Plugin${activeCount === 1 ? '' : 's'}`;
       const summary = document.getElementById('plugin-registry-summary');
       if (summary) {
         summary.textContent = plugins.length
           ? plugins.map(p => `${p.name} (${p.enabled ? 'ON' : 'OFF'})`).join(', ')
-          : '0 plugins mounted (window.OfisDeskPalPlugins ready for ofisdesk-pal-pro-lab)';
+          : '0 plugins mounted (window.OfisDeskPalPlugins ready for ofisdesk-pal-pro-lab / Transformers.js)';
       }
       const mount = document.getElementById('ofis-plugin-mount');
       if (mount) mount.style.display = activeCount > 0 ? 'block' : 'none';
     }
 
     /* =========================================================================
-       4. BUILDER, OFFICE + STUDENT + OPS PRESETS, FILTER & MARKDOWN EXPORT
+       5. BUILDER, OFFICE + STUDENT + OPS PRESETS, FILTER & MARKDOWN EXPORT
        ========================================================================= */
     const PRESETS = {
       office: {
@@ -1137,6 +1460,7 @@
       document.getElementById('doc-owner').value = p.owner;
       document.getElementById('doc-due').value = new Date().toISOString().slice(0, 10);
       document.getElementById('doc-notes').value = p.notes;
+      recordAiSignal({ tab: p.tab, owner: p.owner, text: p.title });
       showToast('Template filled into form');
     }
 
@@ -1153,6 +1477,8 @@
         dueDate: document.getElementById('doc-due').value || '',
         notes: document.getElementById('doc-notes').value.trim()
       };
+
+      recordAiSignal({ tab: payload.type, owner: payload.owner, text: `${payload.title} ${payload.notes}` });
 
       if (editingId) {
         const idx = items.findIndex(i => i.id === editingId);
@@ -1186,6 +1512,7 @@
       if (idx === -1) return;
       items[idx].done = !items[idx].done;
       localStorage.setItem(KEYS.items, JSON.stringify(items));
+      recordAiSignal({ text: items[idx].title });
       renderAll();
       showToast(items[idx].done ? 'Marked as completed ✓' : 'Reopened item');
     }
@@ -1283,7 +1610,7 @@
     }
 
     /* =========================================================================
-       5. FOCUS TIMER + WEB AUDIO CHIME
+       6. FOCUS TIMER + WEB AUDIO CHIME
        ========================================================================= */
     function playChime() {
       try {
@@ -1346,6 +1673,7 @@
       pauseTimer();
       playChime();
       localStorage.setItem(KEYS.focus, String(getFocusMinutes() + selectedDurationMin));
+      recordAiSignal({ sprintMin: selectedDurationMin });
       timerSeconds = selectedDurationMin * 60;
       updateTimerUI();
       renderAll();
@@ -1354,17 +1682,24 @@
     }
 
     /* =========================================================================
-       6. SHAREABLE SUMMARY BRIEF, JSON BACKUP & CSV EXPORT
+       7. ADAPTIVE SUMMARY BRIEF, JSON BACKUP & CSV EXPORT
        ========================================================================= */
     function generateExecutiveReport() {
       const s = getSession();
+      const mem = getAiMemory();
       const items = getItems();
       const focus = formatFocusTime(getFocusMinutes());
       const date = new Date().toISOString().slice(0, 10);
+      const heading = mem.briefTone === 'executive'
+        ? `EXECUTIVE OPERATIONS & DELIVERY BRIEF — ${date}`
+        : mem.briefTone === 'student'
+          ? `STUDY & PROJECT PROGRESS LOG — ${date}`
+          : `WORKSPACE SUMMARY & STATUS BRIEF — ${date}`;
+
       const lines = [
-        `WORKSPACE SUMMARY & STATUS BRIEF — ${date}`,
+        heading,
         `Prepared By: ${s.name} | ${s.role} (${s.dept})`,
-        `Focus Time Completed: ${focus} | Total Items: ${items.length}`,
+        `Focus Time Completed: ${focus} | Total Items: ${items.length} (${items.filter(i => i.done).length} Done)`,
         `------------------------------------------------------------`,
         ...items.map(i => `${i.done ? '[DONE]' : '[OPEN]'} [${i.id}] (${i.type.toUpperCase()} | ${i.priority}${i.dueDate ? ` | Due ${i.dueDate}` : ''}) ${i.title}\n   For: ${i.owner}\n   Notes: ${i.notes.replace(/\n/g, ' / ')}`)
       ];
@@ -1384,18 +1719,19 @@
       }
       const payload = {
         app: 'ofisdesk-pal',
-        version: '1.2.1',
+        version: '1.3.0',
         exportedAt: new Date().toISOString(),
         session: getSession(),
         items: getItems(),
         focusMinutes: getFocusMinutes(),
+        aiMemory: getAiMemory(),
         plugins: pluginData
       };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
       a.download = `ofisdeskpal-backup-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-      showToast('Backup file downloaded');
+      showToast('Backup + AI memory exported');
     }
 
     function importBackupJSON(event) {
@@ -1409,13 +1745,14 @@
           localStorage.setItem(KEYS.items, JSON.stringify(parsed.items));
           if (parsed.session) localStorage.setItem(KEYS.session, JSON.stringify(parsed.session));
           if (typeof parsed.focusMinutes === 'number') localStorage.setItem(KEYS.focus, String(parsed.focusMinutes));
+          if (parsed.aiMemory) localStorage.setItem(KEYS.aiMemory, JSON.stringify(parsed.aiMemory));
           if (parsed.plugins && typeof parsed.plugins === 'object') {
             Object.entries(parsed.plugins).forEach(([k, v]) => {
               if (k.startsWith(KEYS.pluginPrefix)) localStorage.setItem(k, String(v));
             });
           }
           renderAll();
-          showToast('Workspace restored from backup!');
+          showToast('Workspace & AI memory restored!');
         } catch {
           showToast('Invalid Ofis DeskPal JSON file');
         }
@@ -1436,7 +1773,7 @@
     }
 
     /* =========================================================================
-       7. MOBILE QR HANDOFF (#import= URL HASH + jsQR SCANNER)
+       8. MOBILE QR HANDOFF (#import= URL HASH + jsQR SCANNER)
        ========================================================================= */
     function encodeBase64Url(obj) {
       const json = JSON.stringify(obj);
@@ -1676,7 +2013,7 @@
     }
 
     /* =========================================================================
-       8. CLIENT-SIDE TESSERACT.JS OCR INTAKE (WHITEBOARD / CARD / RECEIPT)
+       9. CLIENT-SIDE TESSERACT.JS OCR INTAKE (WHITEBOARD / CARD / RECEIPT)
        ========================================================================= */
     function openOcrModal() {
       document.getElementById('ocr-modal').classList.add('open');
@@ -1781,13 +2118,14 @@
         createdAt: new Date().toISOString().slice(0, 10)
       });
       localStorage.setItem(KEYS.items, JSON.stringify(items));
+      recordAiSignal({ tab: mapped.tab, owner: mapped.owner, text: mapped.title });
       renderAll();
       closeModal('ocr-modal');
       showToast('Scanned item saved to your list!');
     }
 
     /* =========================================================================
-       9. PROFILE MODAL, SERVICE WORKER & INITIALIZATION
+       10. PROFILE MODAL, SERVICE WORKER & INITIALIZATION
        ========================================================================= */
     function openCredentialsModal() {
       const s = getSession();
@@ -1795,6 +2133,7 @@
       document.getElementById('cred-dept').value = s.dept;
       document.getElementById('cred-role').value = s.role;
       document.getElementById('cred-hub').value = s.hubUrl || '';
+      refreshAiInsights();
       refreshPluginUI();
       document.getElementById('cred-modal').classList.add('open');
     }
@@ -1804,15 +2143,17 @@
     }
 
     function saveCredentials() {
+      const role = document.getElementById('cred-role').value;
       localStorage.setItem(KEYS.session, JSON.stringify({
         name: document.getElementById('cred-name').value.trim() || DEFAULT_SESSION.name,
         dept: document.getElementById('cred-dept').value.trim() || DEFAULT_SESSION.dept,
-        role: document.getElementById('cred-role').value,
+        role,
         hubUrl: document.getElementById('cred-hub').value.trim()
       }));
+      recordAiSignal({ briefTone: role.toLowerCase().includes('student') ? 'student' : role.toLowerCase().includes('executive') ? 'executive' : 'balanced' });
       closeModal('cred-modal');
       renderAll();
-      showToast('Profile saved');
+      showToast('Profile saved & AI adapted');
     }
 
     function resetCredentials() {
@@ -1838,6 +2179,7 @@
       renderSession();
       renderItems();
       generateExecutiveReport();
+      refreshAiInsights();
       refreshPluginUI();
     }
 
@@ -1854,7 +2196,6 @@
     updateNetworkBadge();
     renderAll();
 
-    // Auto-show welcoming How-To guide once for first-time visitors
     if (!localStorage.getItem(KEYS.onboarded)) {
       openHelpModal();
     }
