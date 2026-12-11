@@ -2199,6 +2199,41 @@
     if (!localStorage.getItem(KEYS.onboarded)) {
       openHelpModal();
     }
+/* ==========================================================================
+   Ofis DeskPal — Optional Plug-In Bridge (window.OfisDeskPalPlugins)
+   Keeps public core zero-dependency while allowing Pro Lab modules to mount
+   ========================================================================== */
+window.OfisDeskPalPlugins = (() => {
+  const registry = new Map();
+
+  function register(plugin) {
+    if (!plugin || !plugin.id || typeof plugin.mount !== 'function') {
+      throw new Error('Plugin must provide { id, name, mount(ctx) }');
+    }
+    registry.set(plugin.id, plugin);
+    localStorage.setItem(`ofis_plugin_${plugin.id}_v1`, JSON.stringify({
+      enabled: true,
+      registeredAt: new Date().toISOString()
+    }));
+    plugin.mount({
+      getEditorFields: () => ({
+        titleEl: document.getElementById('doc-title'),
+        ownerEl: document.getElementById('doc-owner'),
+        notesEl: document.getElementById('doc-notes'),
+        tab: typeof activeTab !== 'undefined' ? activeTab : 'sop'
+      }),
+      notify: (msg) => typeof showToast === 'function' && showToast(msg),
+      storagePrefix: 'ofis_plugin_'
+    });
+    window.dispatchEvent(new CustomEvent('ofis:plugin-registered', { detail: plugin }));
+  }
+
+  return {
+    register,
+    list: () => Array.from(registry.values()),
+    has: (id) => registry.has(id)
+  };
+})();
   </script>
 </body>
 </html>
