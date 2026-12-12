@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CORONA ECOSYSTEM SHARED BRIDGE + KID-FRIENDLY AI BUDDY + HOW-TO ENGINE
+   CORONA ECOSYSTEM SHARED BRIDGE + KID-FRIENDLY AI BUDDY + HOW-TO + PWA INSTALL
    Drop identically into corona-cut, corona-forge, ofisdesk-pal & Portfolio Hub
    ========================================================================== */
 (function (global) {
@@ -41,7 +41,6 @@
 
   // 2. Co-Adaptive Simple AI Buddies (Plain English for Grade 4+ Creators)
   const SimpleAI = {
-    // Corona Cut "Color & Look Buddy"
     analyzeCutStage(canvas, sceneMeta = {}, incomingForgeAI = null) {
       let avgLuma = 128;
       let contrastSpread = 50;
@@ -111,7 +110,6 @@
       };
     },
 
-    // Corona Forge "Story & Beat Buddy"
     analyzeForgeTimeline(forgeMeta = {}, incomingCutAI = null) {
       const title = String(forgeMeta.title || "My Video");
       const bpm = (incomingCutAI && incomingCutAI.recommendedBpm) || Number(forgeMeta.bpm) || 120;
@@ -138,28 +136,132 @@
         pacingHint: `Change clips every ${(beatIntervalSec * 4).toFixed(1)} seconds to match the beat`,
         adaptedFromCut: incomingCutAI || null
       };
-    },
-
-    // Optional Tier-2 Upgrade: Chrome/Edge Built-in LanguageModel API
-    async refineTipWithBrowserAI(contextSummary) {
-      try {
-        if ("LanguageModel" in global) {
-          const avail = await global.LanguageModel.availability();
-          if (avail === "available") {
-            const session = await global.LanguageModel.create({
-              systemPrompt: "You are a friendly creative helper for a 10-year-old (Grade 4) creator. Give one encouraging 12-word tip using simple everyday words."
-            });
-            const tip = await session.prompt(contextSummary);
-            session.destroy();
-            return tip.trim();
-          }
-        }
-      } catch (e) {}
-      return null;
     }
   };
 
-  // 3. Universal Grade-4 "How to Do It" Guided Button & Spotlight Modal
+  // 3. Universal 1-Click PWA "Install App" Engine (Disabled when enableInstall: false)
+  let deferredInstallPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById("corona-install-fab");
+    if (btn) btn.innerHTML = "📲 Install App (1-Click)";
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    const btn = document.getElementById("corona-install-fab");
+    if (btn) btn.style.display = "none";
+  });
+
+  function ensureDynamicManifest(appName) {
+    if (document.querySelector('link[rel="manifest"]')) return;
+    try {
+      const cleanName = (appName || document.title || "Creative Studio").split("—")[0].trim();
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#1d4ed8"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="system-ui,sans-serif" font-size="240" font-weight="900" fill="#ffffff">C</text></svg>`;
+      const iconUrl = "data:image/svg+xml;base64," + btoa(iconSvg);
+      const manifestObj = {
+        name: cleanName,
+        short_name: cleanName.slice(0, 18),
+        start_url: window.location.pathname || "/",
+        scope: "/",
+        display: "standalone",
+        background_color: "#0b0f19",
+        theme_color: "#1d4ed8",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    } catch (e) {}
+  }
+
+  function mountInstallButton(appName) {
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (isStandalone || document.getElementById("corona-install-fab")) return;
+
+    ensureDynamicManifest(appName);
+
+    if (!document.getElementById("corona-install-styles")) {
+      const style = document.createElement("style");
+      style.id = "corona-install-styles";
+      style.textContent = `
+        .corona-install-fab {
+          position: fixed; bottom: 18px; left: 18px; z-index: 9998;
+          background: linear-gradient(135deg, #7c3aed, #2563eb); color: #ffffff;
+          border: 2px solid #ffffff; border-radius: 999px; padding: 12px 18px;
+          font-family: system-ui, -apple-system, sans-serif; font-size: 15px; font-weight: 800;
+          cursor: pointer; box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+          display: inline-flex; align-items: center; gap: 8px; transition: transform 0.15s ease;
+        }
+        .corona-install-fab:hover { transform: scale(1.05); }
+      `;
+      document.head.appendChild(style);
+    }
+
+    const cleanName = (appName || document.title || "this App").split("—")[0].trim();
+
+    const installModal = document.createElement("div");
+    installModal.className = "corona-howto-backdrop";
+    installModal.innerHTML = `
+      <div class="corona-howto-card" role="dialog" aria-modal="true" aria-label="Install ${cleanName}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h2 style="margin:0;font-size:20px;color:#ffffff;">📲 Install ${cleanName} on Your Device</h2>
+          <button type="button" data-close-install style="background:#374151;color:#fff;border:none;border-radius:10px;padding:6px 12px;font-weight:700;cursor:pointer;">✕ Close</button>
+        </div>
+        <p style="margin:0 0 12px 0;font-size:15px;color:#cbd5e1;">Put an icon right on your Home Screen or Desktop so you can open it anytime like a real app!</p>
+        <div class="corona-howto-step">
+          <div>
+            <strong>📱 iPhone or iPad (Safari)</strong>
+            <span>1. Tap the <b>Share</b> button (square with up arrow ⬆️) at the bottom or top.<br>2. Scroll down and tap <b>"Add to Home Screen"</b> ➕.</span>
+          </div>
+        </div>
+        <div class="corona-howto-step">
+          <div>
+            <strong>💻 Computer (Chrome or Edge) or Android</strong>
+            <span>1. Click the <b>Install App</b> icon (💻⬇️) on the right side of your browser address bar, or open the <b>⋮ menu → "Install app / Add to Home screen"</b>.</span>
+          </div>
+        </div>
+        <div style="margin-top:12px;text-align:right;">
+          <button type="button" data-close-install style="background:#10b981;color:#052e16;border:none;border-radius:12px;padding:10px 18px;font-size:15px;font-weight:800;cursor:pointer;">👍 Got It!</button>
+        </div>
+      </div>
+    `;
+
+    const triggerInstall = async () => {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          deferredInstallPrompt = null;
+          installBtn.style.display = "none";
+        }
+      } else {
+        installModal.classList.add("open");
+      }
+    };
+
+    const installBtn = document.createElement("button");
+    installBtn.type = "button";
+    installBtn.id = "corona-install-fab";
+    installBtn.className = "corona-install-fab";
+    installBtn.innerHTML = deferredInstallPrompt ? "📲 Install App (1-Click)" : "📲 Install App";
+    installBtn.addEventListener("click", triggerInstall);
+
+    document.querySelectorAll("[data-install-trigger]").forEach(el => el.addEventListener("click", triggerInstall));
+    installModal.querySelectorAll("[data-close-install]").forEach(el => el.addEventListener("click", () => installModal.classList.remove("open")));
+    installModal.addEventListener("click", (e) => { if (e.target === installModal) installModal.classList.remove("open"); });
+
+    document.body.appendChild(installBtn);
+    document.body.appendChild(installModal);
+  }
+
+  // 4. Universal Grade-4 "How to Do It" Guided Button & Spotlight Modal
   function mountHowToGuide(config) {
     const appTitle = (config && config.appTitle) || "Creative Studio";
     const steps = (config && config.steps) || [
@@ -168,7 +270,6 @@
       { emoji: "3️⃣", title: "Save or Share", text: "Save your finished work to your computer or scan the Magic QR Code!", targetSelector: "" }
     ];
 
-    // Inject lightweight styles once
     if (!document.getElementById("corona-howto-styles")) {
       const style = document.createElement("style");
       style.id = "corona-howto-styles";
@@ -212,7 +313,6 @@
       document.head.appendChild(style);
     }
 
-    // Create floating button (or bind to existing [data-howto-trigger])
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "corona-howto-fab";
@@ -267,9 +367,14 @@
 
     document.body.appendChild(btn);
     document.body.appendChild(modal);
+
+    // Mount 📲 Install App button unless explicitly disabled (e.g., Portfolio Hub)
+    if (!config || config.enableInstall !== false) {
+      mountInstallButton(appTitle);
+    }
   }
 
-  // 4. Build Shareable Magic Pass URL (#forge=, #cut=, or ?forge_scene=)
+  // 5. Build Shareable Magic Pass URL (#forge=, #cut=, or ?forge_scene=)
   function buildHandoffUrl(targetBaseUrl, channelKey, payload, useQuery = false) {
     const packet = {
       schema: "corona-ecosystem-handoff-v15-ai",
@@ -285,7 +390,7 @@
       : `${cleanBase}#${channelKey}=${encoded}`;
   }
 
-  // 5. Consume Incoming Hash or Query Payload & Clean Address Bar
+  // 6. Consume Incoming Hash or Query Payload & Clean Address Bar
   function consumeHandoff(channelKeys = ["forge", "cut", "forge_scene"]) {
     const url = new URL(window.location.href);
     const hashRaw = url.hash.replace(/^#/, "");
@@ -314,7 +419,7 @@
     return null;
   }
 
-  // 6. Compact 480px WebP Thumbnail Packer (~6–14 KB)
+  // 7. Compact 480px WebP Thumbnail Packer (~6–14 KB)
   function packWebPThumb(sourceCanvas, maxWidth = 480, quality = 0.78) {
     if (!sourceCanvas) return null;
     const w = sourceCanvas.width || 1280;
@@ -331,7 +436,7 @@
     }
   }
 
-  // 7. Pure-JS QR Code Canvas Renderer (Byte Mode, ECC-L, Auto Version 1–14)
+  // 8. Pure-JS QR Code Canvas Renderer (Byte Mode, ECC-L, Auto Version 1–14)
   const QR_CORE = (function () {
     const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
     let x = 1;
@@ -518,7 +623,7 @@
     return canvas;
   }
 
-  // 8. Native Webcam / Image QR Scanner
+  // 9. Native Webcam / Image QR Scanner
   async function scanQRFromSource(videoOrImageEl) {
     if ("BarcodeDetector" in global) {
       const detector = new global.BarcodeDetector({ formats: ["qr_code"] });
@@ -542,6 +647,7 @@
   global.CoronaBridge = {
     FRIENDLY_LOOKS,
     SimpleAI,
+    mountInstallButton,
     mountHowToGuide,
     encodePayload,
     decodePayload,
