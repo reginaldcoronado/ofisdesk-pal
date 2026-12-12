@@ -3,1094 +3,393 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Ofis DeskPal" />
-  <meta property="og:title" content="Ofis DeskPal v1.3.0 — Executive, Field Ops &amp; Study Command Center" />
-  <meta property="og:description" content="Installable offline PWA for P1/P2 SOP &amp; RCA runbooks, .ics Meeting/Class Prep, Room &amp; Client-Site Navigator, Battery Watchdog, and Voice Dictation—100% local." />
-  <meta property="og:url" content="https://ofisdesk-pal.pages.dev/" />
-  <meta property="og:image" content="https://ofisdesk-pal.pages.dev/og-preview.png" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Ofis DeskPal v1.3.0 — Offline Field Ops, Study &amp; Executive PWA" />
-  <meta name="twitter:description" content="SOP/RCA runbooks, .ics calendar import, Room/Client-Site Navigator, 30%->10% Battery Watchdog &amp; Voice Dictation in one installable PWA." />
-  <meta name="twitter:image" content="https://ofisdesk-pal.pages.dev/og-preview.png" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <title>Ofis DeskPal v1.3.0 — Executive, Field Ops &amp; Study PWA</title>
+  <title>OFIS DESKPAL — Friendly Daily Task &amp; Focus Organizer</title>
+  <script src="./corona-bridge.js"></script>
   <style>
     :root {
-      --bg: #0b1120;
+      --bg: #0b0f19;
       --panel: #111827;
       --card: #1e293b;
       --border: #334155;
       --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-dark: #0284c7;
+      --muted: #cbd5e1;
+      --blue: #2563eb;
       --green: #10b981;
       --amber: #f59e0b;
-      --red: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
     }
-    body.battery-saver * { transition: none !important; animation: none !important; }
-    body.battery-saver { --bg: #050811; --panel: #090e1a; }
-
-    /* Top Navigation Bar */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 0.75rem 1.25rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.65rem;
+    header {
+      background: #090d16; border-bottom: 2px solid var(--border);
+      padding: 14px 20px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-weight: 800;
-      font-size: 1.08rem;
-      letter-spacing: 0.3px;
-      flex-wrap: wrap;
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { margin: 0; font-size: 20px; }
+    .badge {
+      background: #0284c7; color: #fff; font-size: 12px; font-weight: 800;
+      padding: 4px 10px; border-radius: 999px;
     }
-    .brand span.cyan { color: var(--accent); }
-    .pill {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 0.18rem 0.55rem;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      white-space: nowrap;
+    .nav-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .nav-links a, .pill-btn {
+      text-decoration: none; color: var(--text); background: var(--card);
+      border: 1px solid var(--border); padding: 8px 13px; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
     }
-    .pill-batt {
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.35);
-      cursor: pointer;
-    }
-    .pill-batt.warn {
-      background: rgba(245, 158, 11, 0.18);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-    .pill-batt.crit {
-      background: rgba(239, 68, 68, 0.22);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.55);
-    }
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-    }
-    button, .btn-link {
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 0.42rem 0.78rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      cursor: pointer;
-      text-decoration: none;
-      transition: border-color 0.15s, background 0.15s;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.32rem;
-    }
-    button:hover, .btn-link:hover { border-color: var(--accent); }
-    .btn-primary {
-      background: var(--accent);
-      color: #082f49;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
-    .btn-primary:hover { background: #7dd3fc; }
-    .btn-install {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #022c22;
-      border-color: #34d399;
-      font-weight: 800;
-    }
-    .btn-install:hover { filter: brightness(1.08); }
-    .btn-green {
-      background: rgba(16, 185, 129, 0.16);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.4);
-    }
-    .btn-amber {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fbbf24;
-      border-color: rgba(245, 158, 11, 0.4);
-    }
-    .btn-mic-live {
-      background: rgba(239, 68, 68, 0.22);
-      color: #fca5a5;
-      border-color: #ef4444;
-    }
-
-    /* Alert Banner for Battery Watchdog */
-    .watchdog-banner {
-      display: none;
-      background: rgba(245, 158, 11, 0.16);
-      border-bottom: 1px solid rgba(245, 158, 11, 0.45);
-      color: #fde68a;
-      padding: 0.55rem 1.25rem;
-      font-size: 0.84rem;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-    .watchdog-banner.crit {
-      background: rgba(239, 68, 68, 0.2);
-      border-bottom-color: rgba(239, 68, 68, 0.55);
-      color: #fecaca;
-    }
-    .watchdog-banner.show { display: flex; }
+    .pill-btn.howto { background: linear-gradient(135deg, #2563eb, #10b981); border-color: #fff; }
+    .pill-btn.mode { background: #312e81; border-color: #818cf8; }
 
     .container {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 1.25rem;
+      max-width: 1180px; margin: 0 auto; padding: 18px;
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px;
     }
-    .telemetry {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 0.85rem;
-      margin-bottom: 1.25rem;
-    }
-    .stat-card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.9rem 1.05rem;
-    }
-    .stat-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    .stat-val { font-size: 1.4rem; font-weight: 800; margin-top: 0.18rem; color: var(--text); }
+    @media (max-width: 880px) { .container { grid-template-columns: 1fr; } }
 
-    .workspace-grid {
-      display: grid;
-      grid-template-columns: 1.18fr 0.82fr;
-      gap: 1.2rem;
-      margin-bottom: 1.25rem;
-    }
-    @media (max-width: 900px) {
-      .workspace-grid { grid-template-columns: 1fr; }
-    }
     .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 1.25rem;
+      background: var(--panel); border: 2px solid var(--border);
+      border-radius: 16px; padding: 18px;
     }
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.9rem;
-      padding-bottom: 0.6rem;
-      border-bottom: 1px solid var(--border);
-      gap: 0.5rem;
-      flex-wrap: wrap;
+    .step-title {
+      display: flex; align-items: center; gap: 10px;
+      margin: 0 0 12px 0; font-size: 18px; color: #7dd3fc;
     }
-    .panel-header h2 { font-size: 1.02rem; }
-    .tabs {
-      display: flex;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.95rem;
-    }
-    .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border-color: var(--border);
-    }
-    .tab-btn.active {
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-    .field { margin-bottom: 0.8rem; }
-    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.28rem; font-weight: 600; }
-    input[type="text"], input[type="url"], input[type="datetime-local"], select, textarea {
-      width: 100%;
-      padding: 0.52rem 0.72rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 0.88rem;
-    }
-    textarea { min-height: 92px; resize: vertical; }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
-    @media (max-width: 560px) { .row-2 { grid-template-columns: 1fr; } }
-
-    .item-list { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1rem; }
-    .item-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.85rem 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.75rem;
-    }
-    .item-meta { font-size: 0.74rem; color: var(--accent); font-weight: 700; text-transform: uppercase; }
-    .item-title { font-weight: 700; font-size: 0.95rem; margin: 0.15rem 0; }
-    .item-body { font-size: 0.83rem; color: var(--muted); white-space: pre-wrap; }
-
-    /* Site & Room Navigator Cards */
-    .site-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 0.75rem;
-      margin-top: 0.85rem;
-    }
-    .site-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.85rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.55rem;
+    .step-num {
+      background: #2563eb; color: #fff; width: 30px; height: 30px;
+      border-radius: 50%; display: inline-flex; align-items: center;
+      justify-content: center; font-weight: 900; font-size: 15px; flex-shrink: 0;
     }
 
-    /* Deep Work Timer */
-    .timer-box {
-      text-align: center;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.15rem;
+    .add-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .add-row input[type="text"] {
+      flex: 1; min-width: 200px; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 15px;
     }
+    .add-row select {
+      padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+      background: #0f172a; color: #fff; font-size: 14px;
+    }
+
+    .big-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 15px; border-radius: 12px; border: none; font-size: 15px;
+      font-weight: 800; cursor: pointer;
+    }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #10b981; color: #052e16; }
+    .btn-amber { background: #f59e0b; color: #1f1300; }
+    .btn-dark { background: #334155; color: #fff; }
+    .btn-sm { padding: 7px 11px; font-size: 13px; border-radius: 9px; }
+
+    .task-item {
+      background: var(--card); border: 2px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; margin-bottom: 10px; display: flex;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .task-item.active-focus { border-color: #38bdf8; background: #0c4a6e; }
+    .task-item.done { opacity: 0.65; border-color: #10b981; }
+    .task-item.done .task-label { text-decoration: line-through; }
+    .task-left { display: flex; align-items: center; gap: 10px; }
+    .task-left input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; accent-color: #10b981; }
+
+    .buddy-box {
+      background: linear-gradient(135deg, #172554, #1e1b4b);
+      border: 2px solid #60a5fa; border-radius: 14px; padding: 14px;
+      margin-bottom: 16px;
+    }
+    .buddy-box h3 { margin: 0 0 6px 0; font-size: 17px; color: #93c5fd; }
+    .buddy-box p { margin: 0 0 10px 0; font-size: 15px; color: #f1f5f9; }
+
     .timer-display {
-      font-size: 2.5rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 1px;
-      color: var(--accent);
-      margin: 0.3rem 0 0.8rem 0;
-    }
-    .timer-controls { display: flex; justify-content: center; gap: 0.45rem; flex-wrap: wrap; }
-
-    .report-preview {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.95rem;
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 0.8rem;
-      white-space: pre-wrap;
-      color: #e2e8f0;
-      min-height: 165px;
-      max-height: 280px;
-      overflow-y: auto;
+      font-size: 46px; font-weight: 900; text-align: center;
+      color: #6ee7b7; background: #0f172a; border: 2px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px; letter-spacing: 2px;
     }
 
-    /* Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.82);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      max-width: 500px;
-      width: 100%;
-      padding: 1.4rem;
-    }
-    .modal h3 { margin-bottom: 0.35rem; }
-    .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.9rem; }
-
-    .toast {
-      position: fixed;
-      bottom: 1.2rem;
-      right: 1.2rem;
-      background: #0f172a;
-      border: 1px solid var(--accent);
-      color: var(--text);
-      padding: 0.62rem 0.95rem;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s;
-      z-index: 200;
-    }
-    .toast.show { opacity: 1; }
-
-    @media print {
-      body { background: #ffffff; color: #0f172a; }
-      .topbar, .no-print, button, .tabs, .watchdog-banner { display: none !important; }
-      .panel, .stat-card, .item-card, .site-card, .report-preview {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important;
-      }
-      .workspace-grid { grid-template-columns: 1fr; }
-    }
+    .pro-only { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
+    body.pro-mode .pro-only { display: block; }
   </style>
 </head>
 <body>
-  <!-- Battery Watchdog Banner -->
-  <div class="watchdog-banner no-print" id="battery-banner">
-    <span id="battery-banner-text">🔋 Field Battery Watchdog: Low battery detected.</span>
-    <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-      <button class="btn-primary" onclick="exportBackupJSON()">⬇ Save Emergency JSON</button>
-      <button onclick="togglePowerSaveMode()">⚡ Toggle Power-Save UI</button>
-      <button onclick="document.getElementById('battery-banner').classList.remove('show')">Dismiss</button>
-    </div>
-  </div>
-
-  <header class="topbar no-print">
+  <header>
     <div class="brand">
-      💼 OFIS <span class="cyan">DESKPAL</span>
-      <span class="pill">v1.3.0 PWA</span>
-      <span class="pill" id="session-badge" style="color:#34d399; border-color:rgba(16,185,129,0.35); background:rgba(16,185,129,0.12);">Workspace Lead • Operations</span>
-      <span class="pill pill-batt" id="battery-pill" onclick="cycleBatterySimulation()" title="Live Battery Watchdog (Click to test 30% -> 10% alerts on desktop)">🔋 --%</span>
+      <h1>💼 OFIS DESKPAL</h1>
+      <span class="badge">v1.3.0 Easy Desk &amp; Focus</span>
     </div>
-    <div class="nav-actions">
-      <button class="btn-install" id="btn-install-app" onclick="triggerPWAInstall()">📲 Install App</button>
-      <a id="custom-hub-link" class="btn-link" href="#" target="_blank" rel="noopener" style="display:none;">My Hub ↗</a>
-      <button onclick="openCredentialsModal()">⚙️ Credentials</button>
-      <button onclick="exportBackupJSON()">⬇ JSON</button>
-      <button onclick="document.getElementById('import-json').click()">⬆ JSON</button>
-      <input type="file" id="import-json" accept=".json,application/json" style="display:none;" onchange="importBackupJSON(event)" />
-      <button class="btn-primary" onclick="window.print()">🖨 PDF</button>
-    </div>
+    <nav class="nav-links">
+      <a href="https://reginaldcoronado-github-io.pages.dev/" target="_blank" rel="noopener">Portfolio Hub ↗</a>
+      <a href="https://corona-cut.pages.dev/edit-bay" target="_blank" rel="noopener">Corona Cut ↗</a>
+      <a href="https://corona-forge.pages.dev/edit-bay" target="_blank" rel="noopener">Corona Forge ↗</a>
+      <button type="button" class="pill-btn howto" data-howto-trigger>❓ How to Do It</button>
+      <button type="button" class="pill-btn mode" id="mode-toggle-btn">🎈 Easy Mode: ON</button>
+    </nav>
   </header>
 
   <main class="container">
-    <!-- Optional Pro-Lab Neural Plugin Slot -->
-    <div id="pro-lab-plugin-slot"></div>
+    <!-- STEP 1: TASK LIST -->
+    <section class="panel" id="step1-panel">
+      <h2 class="step-title"><span class="step-num">1</span> Add Today's Tasks</h2>
+      <div class="add-row">
+        <input type="text" id="new-task-input" placeholder="Type one thing to do (e.g., Finish homework or edit video)..." />
+        <select id="new-task-tag" class="pro-only" style="margin-top:0;padding-top:10px;border-top:none;">
+          <option value="⚡ Quick Win">⚡ Quick Win</option>
+          <option value="🎯 Deep Focus">🎯 Deep Focus</option>
+          <option value="🎬 Creative">🎬 Creative</option>
+        </select>
+        <button type="button" class="big-btn btn-blue" id="add-task-btn">+ Add Task</button>
+      </div>
 
-    <section class="telemetry">
-      <div class="stat-card">
-        <div class="stat-label">Active SOPs &amp; Field Runbooks</div>
-        <div class="stat-val" id="stat-docs">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Meetings, Classes &amp; Decks</div>
-        <div class="stat-val" id="stat-meetings">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Saved Sites &amp; Rooms</div>
-        <div class="stat-val" id="stat-sites">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Deep Work Focus Logged</div>
-        <div class="stat-val" id="stat-focus">0m</div>
-      </div>
+      <div id="task-list"></div>
     </section>
 
-    <div class="workspace-grid">
-      <!-- Left Column: Multi-Mode Builder + .ics Importer + Voice Dictation -->
-      <section class="panel">
-        <div class="panel-header">
-          <h2>1. Ops, Field &amp; Study Command Builder</h2>
-          <div class="no-print" style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-            <button class="btn-amber" onclick="document.getElementById('import-ics').click()" title="Import Outlook, Google Calendar, or Campus .ics file">📅 Import .ics</button>
-            <input type="file" id="import-ics" accept=".ics,text/calendar" style="display:none;" onchange="importICSFile(event)" />
-            <button class="btn-green" onclick="exportItemsCSV()">Export CSV</button>
-          </div>
+    <!-- STEP 2 & 3: FOCUS BUDDY + TIMER + CELEBRATE -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      <section class="panel" id="step2-panel">
+        <h2 class="step-title"><span class="step-num">2</span> Focus &amp; Task Buddy</h2>
+
+        <div class="buddy-box" id="ai-buddy-card">
+          <h3>🧠 Focus &amp; Task Buddy</h3>
+          <p id="buddy-message">Add a task on the left, and I'll help you pick the best one to start first!</p>
+          <button type="button" class="big-btn btn-amber" id="buddy-pick-btn">✨ Pick My Next Task</button>
         </div>
 
-        <div class="tabs no-print">
-          <button class="tab-btn active" data-tab="sop" onclick="switchTab('sop')">📄 SOP / Field RCA</button>
-          <button class="tab-btn" data-tab="meeting" onclick="switchTab('meeting')">📅 Meeting / Class Prep</button>
-          <button class="tab-btn" data-tab="deck" onclick="switchTab('deck')">📊 Deck / Study Outline</button>
+        <div style="text-align:center;margin-bottom:8px;font-weight:800;color:#7dd3fc;" id="active-task-banner">
+          Working on: Ready to pick a task!
+        </div>
+        <div class="timer-display" id="timer-clock">20:00</div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+          <button type="button" class="big-btn btn-green" id="start-timer-btn">▶️ Start Focus Timer</button>
+          <button type="button" class="big-btn btn-dark" id="reset-timer-btn">🔄 Reset</button>
         </div>
 
-        <div class="row-2">
-          <div class="field">
-            <label for="doc-title" id="label-title">SOP / Incident / Lab Title</label>
-            <input type="text" id="doc-title" placeholder="e.g., IDF Switch Failover or CS-301 Lab Notes" />
-          </div>
-          <div class="field">
-            <label for="doc-priority">Priority / Track</label>
-            <select id="doc-priority">
-              <option value="P1 / Urgent">P1 / Urgent</option>
-              <option value="P2 / Operations" selected>P2 / Operations</option>
-              <option value="Field Dispatch">Field Dispatch</option>
-              <option value="Study / Lecture">Study / Lecture</option>
-            </select>
+        <div class="pro-only">
+          <strong style="display:block;margin-bottom:8px;color:#38bdf8;">🔧 Pro Sprint Presets &amp; Export</strong>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="big-btn btn-dark btn-sm" data-mins="15">15m Quick Sprint</button>
+            <button type="button" class="big-btn btn-dark btn-sm" data-mins="25">25m Pomodoro</button>
+            <button type="button" class="big-btn btn-dark btn-sm" data-mins="45">45m Deep Work</button>
+            <button type="button" class="big-btn btn-blue btn-sm" id="export-csv-btn">📊 Export CSV Log</button>
           </div>
         </div>
-
-        <div class="row-2">
-          <div class="field">
-            <label for="doc-owner">Stakeholders / Instructor / Client</label>
-            <input type="text" id="doc-owner" placeholder="e.g., NOC Tier 2, Site Lead, or Prof. Reyes" />
-          </div>
-          <div class="field">
-            <label for="doc-location">Room / Client Site / Schedule Time (Optional)</label>
-            <input type="text" id="doc-location" placeholder="e.g., Bldg B Rm 204 • 14:00 PST" />
-          </div>
-        </div>
-
-        <div class="field">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.28rem;">
-            <label for="doc-notes" id="label-notes" style="margin-bottom:0;">Action Steps / Agenda / Lecture Notes</label>
-            <button type="button" class="no-print" id="btn-voice-dictate" onclick="toggleVoiceDictation()" style="padding:0.22rem 0.6rem; font-size:0.75rem;">🎤 Voice Dictate</button>
-          </div>
-          <textarea id="doc-notes" placeholder="1. Verify circuit/rack status or review lecture syllabus&#10;2. Execute steps &amp; record findings&#10;3. Export brief or share via #ofis= hash"></textarea>
-        </div>
-
-        <div class="no-print" style="display:flex; gap:0.45rem; flex-wrap:wrap;">
-          <button class="btn-primary" onclick="saveWorkspaceItem()">+ Save to Workspace</button>
-          <button onclick="loadTemplatePreset()">Load Role Preset</button>
-          <button onclick="copyHashShareLink()" title="Copy private #ofis= link to transfer workspace to phone/laptop">🔗 Copy #ofis= Sync Link</button>
-        </div>
-
-        <div class="item-list" id="workspace-items"></div>
       </section>
 
-      <!-- Right Column: Deep Work Timer + Executive/Study Brief -->
-      <section style="display:flex; flex-direction:column; gap:1.2rem;">
-        <div class="panel">
-          <div class="panel-header">
-            <h2>2. Deep Work &amp; Study Sprint</h2>
-            <div class="no-print" style="display:flex; gap:0.35rem;">
-              <button onclick="setTimerMinutes(25)">25m</button>
-              <button onclick="setTimerMinutes(45)">45m</button>
-              <button onclick="setTimerMinutes(60)">60m</button>
-            </div>
-          </div>
-          <div class="timer-box">
-            <div style="font-size:0.8rem; color:var(--muted);" id="timer-status">Ready for Focus Block</div>
-            <div class="timer-display" id="timer-display">25:00</div>
-            <div class="timer-controls no-print">
-              <button class="btn-primary" onclick="startTimer()">▶ Start</button>
-              <button onclick="pauseTimer()">⏸ Pause</button>
-              <button onclick="resetTimer()">↺ Reset</button>
-              <button class="btn-green" onclick="completeFocusBlock()">✓ Log Sprint</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header">
-            <h2>3. One-Click Status &amp; Field Brief</h2>
-            <div class="no-print" style="display:flex; gap:0.35rem; flex-wrap:wrap;">
-              <button onclick="speakBriefAloud()" id="btn-read-aloud" title="Read brief aloud using offline browser speech">🔊 Read Aloud</button>
-              <button onclick="generateExecutiveReport()">↻ Refresh</button>
-              <button class="btn-primary" onclick="copyExecutiveReport()">📋 Copy</button>
-            </div>
-          </div>
-          <div class="report-preview" id="report-preview"></div>
-        </div>
+      <section class="panel" id="step3-panel">
+        <h2 class="step-title"><span class="step-num">3</span> Check Off Done &amp; Celebrate!</h2>
+        <p style="margin:0 0 10px 0;font-size:15px;color:var(--muted);" id="progress-summary">
+          0 of 0 tasks finished today. You've got this!
+        </p>
+        <button type="button" class="big-btn btn-dark btn-sm" id="clear-done-btn">🧹 Clear Finished Tasks</button>
       </section>
     </div>
-
-    <!-- Bottom Full-Width Panel: Room, Campus & Client-Site Navigator -->
-    <section class="panel">
-      <div class="panel-header">
-        <h2>4. 🗺️ Room, Campus &amp; Client-Site Navigator</h2>
-        <span style="font-size:0.78rem; color:var(--muted);">1-Tap Maps Navigation &amp; Rack/Room Directory (<code>ofisdeskpal_sites_v1</code>)</span>
-      </div>
-      <div class="row-2 no-print">
-        <div class="field">
-          <label for="site-name">Site / Campus / Office Name</label>
-          <input type="text" id="site-name" placeholder="e.g., West Data Center / Engineering Hall" />
-        </div>
-        <div class="field">
-          <label for="site-room">Room / Floor / Rack / Gate Code</label>
-          <input type="text" id="site-room" placeholder="e.g., Suite 410 • MDF Cage B • Escort Req" />
-        </div>
-      </div>
-      <div class="row-2 no-print">
-        <div class="field">
-          <label for="site-address">Street Address or GPS Coordinates (for Maps)</label>
-          <input type="text" id="site-address" placeholder="e.g., 500 S Grand Ave, Los Angeles, CA" />
-        </div>
-        <div class="field">
-          <label for="site-contact">Site POC / Instructor / Dispatch Phone</label>
-          <input type="text" id="site-contact" placeholder="e.g., Marcus Vance (NOC Lead) • Ext 4412" />
-        </div>
-      </div>
-      <div class="no-print" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-        <button class="btn-primary" onclick="saveSiteEntry()">+ Save Location Pin</button>
-      </div>
-      <div class="site-grid" id="site-list"></div>
-    </section>
   </main>
 
-  <!-- Mobile & Desktop Install Guide Modal (Fallback for iOS Safari / Firefox / Desktop) -->
-  <div class="modal-backdrop" id="install-modal">
-    <div class="modal">
-      <h3>📲 Install Ofis DeskPal on Mobile or Desktop</h3>
-      <p>Run Ofis DeskPal full-screen like a native app with 100% offline access—zero App Store required:</p>
-      <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:0.9rem; font-size:0.84rem; margin-bottom:1rem;">
-        <div style="margin-bottom:0.65rem;"><strong style="color:#38bdf8;">🍎 iPhone / iPad (Safari):</strong><br>1. Tap the <strong>Share</strong> icon (square with upward arrow) at the bottom/top bar.<br>2. Scroll down and tap <strong>Add to Home Screen</strong> → <strong>Add</strong>.</div>
-        <div style="margin-bottom:0.65rem;"><strong style="color:#34d399;">🤖 Android (Chrome / Edge / Brave):</strong><br>1. Tap the <strong>⋮ Menu</strong> in the top-right corner.<br>2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</div>
-        <div><strong style="color:#fbbf24;">💻 Windows / Mac (Chrome / Edge):</strong><br>Click the <strong>Install icon (⊕)</strong> on the right side of the browser address bar.</div>
-      </div>
-      <div style="display:flex; justify-content:flex-end;">
-        <button class="btn-primary" onclick="document.getElementById('install-modal').classList.remove('open')">Got It</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Credentials Modal -->
-  <div class="modal-backdrop" id="cred-modal">
-    <div class="modal">
-      <h3>Workspace Credentials &amp; Role Profile</h3>
-      <p>Stored 100% locally in your browser under <code>ofisdeskpal_session_v1</code>.</p>
-      <div class="field">
-        <label for="cred-name">Display Name</label>
-        <input type="text" id="cred-name" placeholder="Workspace Lead" />
-      </div>
-      <div class="row-2">
-        <div class="field">
-          <label for="cred-dept">Department / Major / Team</label>
-          <input type="text" id="cred-dept" placeholder="Operations" />
-        </div>
-        <div class="field">
-          <label for="cred-role">Role</label>
-          <select id="cred-role">
-            <option value="Executive Lead">Executive Lead</option>
-            <option value="IT Operations Manager">IT Operations Manager</option>
-            <option value="Field Engineer">Field Engineer</option>
-            <option value="Student / Researcher">Student / Researcher</option>
-            <option value="Employee / Coordinator">Employee / Coordinator</option>
-          </select>
-        </div>
-      </div>
-      <div class="field">
-        <label for="cred-hub">Optional External Hub URL (renders My Hub ↗ link)</label>
-        <input type="url" id="cred-hub" placeholder="https://reginaldcoronado.github.io/" />
-      </div>
-      <div style="display:flex; justify-content:space-between; gap:0.5rem; flex-wrap:wrap; margin-top:1rem;">
-        <button onclick="resetCredentials()">Reset Default</button>
-        <div style="display:flex; gap:0.5rem;">
-          <button onclick="closeCredentialsModal()">Cancel</button>
-          <button class="btn-primary" onclick="saveCredentials()">Save</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast" id="toast"></div>
-
-  <footer class="no-print" style="max-width:1180px; margin:0 auto 2rem auto; padding:1rem 1.25rem; border-top:1px solid #1e293b; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; font-size:0.82rem; color:#94a3b8;">
-    <div><strong style="color:#f8fafc;">Ofis DeskPal v1.3.0 PWA</strong> • Powered by <span style="color:#38bdf8; font-weight:600;">Cloudflare Pages</span></div>
-    <div style="display:flex; gap:1rem; flex-wrap:wrap;">
-      <a href="./launch.html" style="color:#94a3b8; text-decoration:none;">Overview &amp; Tour</a>
-      <a href="https://reginaldcoronado.github.io/" target="_blank" rel="noopener" style="color:#38bdf8; font-weight:700; text-decoration:none;">← Back to Main Portfolio Hub</a>
-    </div>
-  </footer>
-
   <script>
-    /* Strict ofisdeskpal_* Namespace Isolation */
-    const KEYS = {
-      session: 'ofisdeskpal_session_v1',
-      items: 'ofisdeskpal_items_v1',
-      focus: 'ofisdeskpal_focus_v1',
-      sites: 'ofisdeskpal_sites_v1'
-    };
-    const DEFAULT_SESSION = { name: 'Workspace Lead', dept: 'Operations', role: 'Executive Lead', hubUrl: '' };
-    let activeTab = 'sop';
-    let timerSeconds = 25 * 60;
-    let selectedDurationMin = 25;
-    let timerInterval = null;
-    let deferredInstallPrompt = null;
-    let simBatteryLevel = null;
-    let recognition = null;
-    let isDictating = false;
-
-    /* Lightweight Plugin Bridge for Pro-Lab Compatibility */
-    window.OfisDeskPalPlugins = window.OfisDeskPalPlugins || {
-      registry: {},
-      register(id, plugin) {
-        this.registry[id] = plugin;
-        if (typeof plugin.init === 'function') plugin.init(document.getElementById('pro-lab-plugin-slot'));
-      }
-    };
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2800);
-    }
-    function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-
-    /* 1. Direct Mobile & Desktop PWA Install Prompt */
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById('btn-install-app');
-      if (btn) btn.style.display = 'inline-flex';
-    });
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      const btn = document.getElementById('btn-install-app');
-      if (btn) btn.style.display = 'none';
-      showToast('Ofis DeskPal installed to your home screen!');
-    });
-    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-      const btn = document.getElementById('btn-install-app');
-      if (btn) btn.style.display = 'none';
-    }
-    async function triggerPWAInstall() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice.outcome === 'accepted') deferredInstallPrompt = null;
-      } else {
-        document.getElementById('install-modal').classList.add('open');
-      }
-    }
-
-    /* 2. 30% -> 10% Field Battery Watchdog */
-    function updateBatteryUI(pct, charging) {
-      const pill = document.getElementById('battery-pill');
-      const banner = document.getElementById('battery-banner');
-      const bannerText = document.getElementById('battery-banner-text');
-      pill.textContent = `${charging ? '⚡' : '🔋'} ${pct}%`;
-      pill.classList.remove('warn', 'crit');
-      banner.classList.remove('crit');
-
-      if (!charging && pct <= 10) {
-        pill.classList.add('crit');
-        banner.classList.add('show', 'crit');
-        bannerText.textContent = `🚨 CRITICAL BATTERY (${pct}%): Power-Save UI enabled. Export emergency JSON backup before field power loss!`;
-        document.body.classList.add('battery-saver');
-      } else if (!charging && pct <= 30) {
-        pill.classList.add('warn');
-        banner.classList.add('show');
-        bannerText.textContent = `⚠️ LOW FIELD BATTERY (${pct}%): Under 30% threshold — save a JSON backup snapshot now.`;
-      }
-    }
-    function initBatteryWatchdog() {
-      if ('getBattery' in navigator) {
-        navigator.getBattery().then(batt => {
-          const sync = () => { if (simBatteryLevel === null) updateBatteryUI(Math.round(batt.level * 100), batt.charging); };
-          sync();
-          batt.addEventListener('levelchange', sync);
-          batt.addEventListener('chargingchange', sync);
-        }).catch(() => { document.getElementById('battery-pill').textContent = '🔋 AC / Test'; });
-      } else {
-        document.getElementById('battery-pill').textContent = '🔋 AC / Test';
-      }
-    }
-    function cycleBatterySimulation() {
-      if (simBatteryLevel === null) simBatteryLevel = 28;
-      else if (simBatteryLevel === 28) simBatteryLevel = 9;
-      else { simBatteryLevel = null; document.body.classList.remove('battery-saver'); document.getElementById('battery-banner').classList.remove('show'); initBatteryWatchdog(); showToast('Battery Watchdog returned to live sensor'); return; }
-      updateBatteryUI(simBatteryLevel, false);
-      showToast(`Simulated Field Battery: ${simBatteryLevel}%`);
-    }
-    function togglePowerSaveMode() {
-      document.body.classList.toggle('battery-saver');
-      showToast(document.body.classList.contains('battery-saver') ? 'Power-Save UI Enabled' : 'Standard UI Restored');
-    }
-
-    /* 3. Session, Items & Sites Storage */
-    function getSession() {
-      try { return { ...DEFAULT_SESSION, ...JSON.parse(localStorage.getItem(KEYS.session) || '{}') }; }
-      catch { return { ...DEFAULT_SESSION }; }
-    }
-    function getItems() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(KEYS.items) || 'null');
-        if (Array.isArray(raw)) return raw;
-      } catch {}
-      const seed = [{
-        id: 'ODP-101', type: 'sop', title: 'Incident Escalation & Field RCA Runbook',
-        priority: 'P1 / Urgent', owner: 'NOC Tier 2 & Field Engineering',
-        location: 'MDF Rack A4',
-        notes: '1. Verify circuit & battery telemetry.\n2. Isolate switch port vs. WAN uplink fault.\n3. Export status brief & sync #ofis= handoff.',
-        createdAt: new Date().toISOString().slice(0, 10)
-      }];
-      localStorage.setItem(KEYS.items, JSON.stringify(seed));
-      return seed;
-    }
-    function getSites() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(KEYS.sites) || 'null');
-        if (Array.isArray(raw)) return raw;
-      } catch {}
-      const seedSites = [{
-        id: 'SITE-01', name: 'Main Operations Hub / Campus Bldg A', room: 'Suite 300 • IDF Closet 3B',
-        address: 'Los Angeles, CA', contact: 'Service Desk Dispatch • Ext 4100'
-      }];
-      localStorage.setItem(KEYS.sites, JSON.stringify(seedSites));
-      return seedSites;
-    }
-    function getFocusMinutes() { return parseInt(localStorage.getItem(KEYS.focus) || '0', 10) || 0; }
-    function formatFocusTime(mins) {
-      if (mins < 60) return `${mins}m`;
-      const h = Math.floor(mins / 60), m = mins % 60;
-      return m ? `${h}h ${m}m` : `${h}h`;
-    }
-
-    /* 4. #ofis= Private URL-Hash Cross-Device Sync (Isolated from #sita=) */
-    function checkHashImport() {
-      const hash = window.location.hash || '';
-      if (!hash.startsWith('#ofis=')) return;
-      try {
-        const decoded = JSON.parse(decodeURIComponent(escape(atob(hash.slice(6)))));
-        if (Array.isArray(decoded.items)) localStorage.setItem(KEYS.items, JSON.stringify(decoded.items));
-        if (Array.isArray(decoded.sites)) localStorage.setItem(KEYS.sites, JSON.stringify(decoded.sites));
-        history.replaceState(null, '', window.location.pathname + window.location.search);
-        showToast('Imported workspace via #ofis= sync link!');
-      } catch { showToast('Invalid #ofis= sync payload'); }
-    }
-    function copyHashShareLink() {
-      const payload = { items: getItems().slice(0, 12), sites: getSites().slice(0, 8) };
-      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-      const url = `${window.location.origin}${window.location.pathname}#ofis=${encoded}`;
-      navigator.clipboard.writeText(url).then(() => showToast('Copied #ofis= cross-device sync link!'));
-    }
-
-    /* 5. .ics Calendar Importer & Exporter */
-    function importICSFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        const text = String(e.target.result || '').replace(/\r?\n[ \t]/g, '');
-        const blocks = text.split('BEGIN:VEVENT').slice(1);
-        if (!blocks.length) { showToast('No VEVENT entries found in .ics file'); return; }
-        const items = getItems();
-        let added = 0;
-        blocks.forEach(blk => {
-          const getProp = key => {
-            const m = blk.match(new RegExp(`^${key}(?:;[^:]*)?:(.*)$`, 'm'));
-            return m ? m[1].replace(/\\n/g, '\n').replace(/\\,/g, ',').trim() : '';
-          };
-          const summary = getProp('SUMMARY') || 'Imported Calendar Event';
-          const dtstart = getProp('DTSTART');
-          const loc = getProp('LOCATION');
-          const desc = getProp('DESCRIPTION');
-          const fmtTime = dtstart ? dtstart.replace(/^(\d{4})(\d{2})(\d{2})T?(\d{2})?(\d{2})?.*$/, (_, y, mo, d, h, mi) => `${y}-${mo}-${d}${h ? ` ${h}:${mi}` : ''}`) : '';
-          items.unshift({
-            id: 'ICS-' + (100 + items.length + 1),
-            type: 'meeting',
-            title: summary,
-            priority: 'P2 / Operations',
-            owner: 'Calendar Invite (.ics)',
-            location: [loc, fmtTime].filter(Boolean).join(' • '),
-            notes: desc || 'Imported from .ics calendar invite. Add talking points & action items here.',
-            createdAt: new Date().toISOString().slice(0, 10)
-          });
-          added++;
-        });
-        localStorage.setItem(KEYS.items, JSON.stringify(items));
-        switchTab('meeting');
-        renderAll();
-        showToast(`Imported ${added} meeting/class event(s) from .ics!`);
-        event.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-    function exportSingleICS(id) {
-      const item = getItems().find(i => i.id === id);
-      if (!item) return;
-      const now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
-      const ics = [
-        'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ofis DeskPal v1.3.0//EN',
-        'BEGIN:VEVENT', `UID:${item.id}@ofisdeskpal`, `DTSTAMP:${now}`, `DTSTART:${now}`,
-        `SUMMARY:${item.title}`, `LOCATION:${item.location || 'Workspace'}`,
-        `DESCRIPTION:${item.notes.replace(/\n/g, '\\n')}`,
-        'END:VEVENT', 'END:VCALENDAR'
-      ].join('\r\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
-      a.download = `${item.id.toLowerCase()}.ics`;
-      a.click();
-      showToast(`Exported ${item.id}.ics`);
-    }
-
-    /* 6. Hands-Free Voice Dictation & Read-Aloud */
-    function toggleVoiceDictation() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) { showToast('Voice Dictation requires Chrome, Edge, or Safari'); return; }
-      const btn = document.getElementById('btn-voice-dictate');
-      if (isDictating && recognition) {
-        recognition.stop();
-        return;
-      }
-      recognition = new SpeechRec();
-      recognition.continuous = true;
-      recognition.interimResults = false;
-      recognition.onstart = () => { isDictating = true; btn.classList.add('btn-mic-live'); btn.textContent = '⏹ Stop Mic'; showToast('Listening... speak your notes'); };
-      recognition.onresult = e => {
-        const transcript = Array.from(e.results).slice(e.resultIndex).map(r => r[0].transcript).join(' ').trim();
-        const box = document.getElementById('doc-notes');
-        box.value = (box.value ? box.value + ' ' : '') + transcript;
-      };
-      recognition.onerror = () => { isDictating = false; btn.classList.remove('btn-mic-live'); btn.textContent = '🎤 Voice Dictate'; };
-      recognition.onend = () => { isDictating = false; btn.classList.remove('btn-mic-live'); btn.textContent = '🎤 Voice Dictate'; };
-      recognition.start();
-    }
-    function speakBriefAloud() {
-      if (!('speechSynthesis' in window)) { showToast('Speech synthesis not supported in this browser'); return; }
-      if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); showToast('Stopped reading aloud'); return; }
-      const utter = new SpeechSynthesisUtterance(document.getElementById('report-preview').textContent);
-      utter.rate = 1.03;
-      window.speechSynthesis.speak(utter);
-      showToast('Reading Status Brief aloud...');
-    }
-
-    /* 7. Core Workspace Builder, Navigator, Timer & Report */
-    function renderSession() {
-      const s = getSession();
-      document.getElementById('session-badge').textContent = `${s.name} • ${s.dept} (${s.role})`;
-      const hubLink = document.getElementById('custom-hub-link');
-      if (s.hubUrl && s.hubUrl.trim().startsWith('http')) { hubLink.href = s.hubUrl.trim(); hubLink.style.display = 'inline-flex'; }
-      else { hubLink.style.display = 'none'; }
-    }
-    function switchTab(tab) {
-      activeTab = tab;
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
-      const titleLabel = document.getElementById('label-title'), notesLabel = document.getElementById('label-notes');
-      if (tab === 'sop') { titleLabel.textContent = 'SOP / Field Incident / Lab Title'; notesLabel.textContent = 'Standard Operating Procedure / Field Steps'; }
-      else if (tab === 'meeting') { titleLabel.textContent = 'Meeting / Class Topic & Objective'; notesLabel.textContent = 'Timed Agenda & Key Takeaways'; }
-      else { titleLabel.textContent = 'Deck / Study Guide Title'; notesLabel.textContent = 'Slide-by-Slide Narrative & Study Beats'; }
-    }
-    function loadTemplatePreset() {
-      if (activeTab === 'sop') {
-        document.getElementById('doc-title').value = 'Field Rack Cutover & Failover Verification SOP';
-        document.getElementById('doc-owner').value = 'Field Engineer & NOC Lead';
-        document.getElementById('doc-location').value = 'Bldg C MDF • Rack 12';
-        document.getElementById('doc-notes').value = '1. Verify battery UPS load & primary fiber light levels.\n2. Patch redundant uplink & confirm VLAN trunking.\n3. Sign off site checklist & export PDF brief.';
-      } else if (activeTab === 'meeting') {
-        document.getElementById('doc-title').value = 'Operations / Lecture Sprint Review';
-        document.getElementById('doc-owner').value = 'Team Leads / Study Group';
-        document.getElementById('doc-location').value = 'Room 204 / Teams Bridge';
-        document.getElementById('doc-notes').value = '00-05m: Status & Blocker Check\n05-15m: Core Deliverables & Lab Milestones\n15-25m: Next Actions & Owners';
-      } else {
-        document.getElementById('doc-title').value = 'Executive & Capstone Architecture Brief';
-        document.getElementById('doc-owner').value = 'Leadership / Review Panel';
-        document.getElementById('doc-location').value = 'Auditorium B';
-        document.getElementById('doc-notes').value = 'Slide 1: Problem & Operational Context\nSlide 2: Zero-Dependency Offline Architecture\nSlide 3: Field Telemetry & Next Milestones';
-      }
-      showToast('Role preset loaded');
-    }
-    function saveWorkspaceItem() {
-      const title = document.getElementById('doc-title').value.trim();
-      if (!title) { showToast('Please enter a title first'); return; }
-      const items = getItems();
-      items.unshift({
-        id: 'ODP-' + (100 + items.length + 1), type: activeTab, title,
-        priority: document.getElementById('doc-priority').value,
-        owner: document.getElementById('doc-owner').value.trim() || 'Operations Team',
-        location: document.getElementById('doc-location').value.trim(),
-        notes: document.getElementById('doc-notes').value.trim(),
-        createdAt: new Date().toISOString().slice(0, 10)
-      });
-      localStorage.setItem(KEYS.items, JSON.stringify(items));
-      document.getElementById('doc-title').value = '';
-      document.getElementById('doc-location').value = '';
-      document.getElementById('doc-notes').value = '';
-      renderAll();
-      showToast('Saved to Ofis DeskPal');
-    }
-    function deleteItem(id) {
-      localStorage.setItem(KEYS.items, JSON.stringify(getItems().filter(i => i.id !== id)));
-      renderAll();
-      showToast('Item removed');
-    }
-    function renderItems() {
-      const items = getItems();
-      document.getElementById('workspace-items').innerHTML = items.map(item => `
-        <div class="item-card">
-          <div>
-            <div class="item-meta">${item.id} • ${item.type.toUpperCase()} • ${item.priority} • ${item.createdAt}</div>
-            <div class="item-title">${escapeHtml(item.title)}</div>
-            <div style="font-size:0.77rem; color:#94a3b8; margin-bottom:0.35rem;">
-              POC: ${escapeHtml(item.owner)}${item.location ? ` • 📍 ${escapeHtml(item.location)}` : ''}
-            </div>
-            <div class="item-body">${escapeHtml(item.notes)}</div>
-          </div>
-          <div class="no-print" style="display:flex; flex-direction:column; gap:0.35rem;">
-            <button onclick="exportSingleICS('${item.id}')" title="Download .ics calendar invite">📅 .ics</button>
-            <button onclick="deleteItem('${item.id}')" title="Delete">✕</button>
-          </div>
-        </div>
-      `).join('');
-      document.getElementById('stat-docs').textContent = items.filter(i => i.type === 'sop').length;
-      document.getElementById('stat-meetings').textContent = items.filter(i => i.type !== 'sop').length;
-      document.getElementById('stat-focus').textContent = formatFocusTime(getFocusMinutes());
-    }
-
-    function saveSiteEntry() {
-      const name = document.getElementById('site-name').value.trim();
-      if (!name) { showToast('Enter a site, campus, or building name'); return; }
-      const sites = getSites();
-      sites.unshift({
-        id: 'SITE-' + String(sites.length + 1).padStart(2, '0'),
-        name,
-        room: document.getElementById('site-room').value.trim() || 'Main Lobby',
-        address: document.getElementById('site-address').value.trim(),
-        contact: document.getElementById('site-contact').value.trim() || 'On-Site Lead'
-      });
-      localStorage.setItem(KEYS.sites, JSON.stringify(sites));
-      ['site-name', 'site-room', 'site-address', 'site-contact'].forEach(id => document.getElementById(id).value = '');
-      renderSites();
-      showToast('Location saved to Navigator');
-    }
-    function deleteSite(id) {
-      localStorage.setItem(KEYS.sites, JSON.stringify(getSites().filter(s => s.id !== id)));
-      renderSites();
-      showToast('Location removed');
-    }
-    function renderSites() {
-      const sites = getSites();
-      document.getElementById('stat-sites').textContent = sites.length;
-      document.getElementById('site-list').innerHTML = sites.map(s => {
-        const mapsQuery = encodeURIComponent(s.address || s.name);
-        return `
-          <div class="site-card">
-            <div>
-              <div class="item-meta">${s.id} • ${escapeHtml(s.room)}</div>
-              <div class="item-title">${escapeHtml(s.name)}</div>
-              <div style="font-size:0.8rem; color:#94a3b8;">📍 ${escapeHtml(s.address || 'No street address set')}</div>
-              <div style="font-size:0.8rem; color:#94a3b8; margin-top:0.2rem;">👤 ${escapeHtml(s.contact)}</div>
-            </div>
-            <div class="no-print" style="display:flex; justify-content:space-between; gap:0.4rem; margin-top:0.4rem;">
-              <a class="btn-link btn-primary" href="https://www.google.com/maps/search/?api=1&query=${mapsQuery}" target="_blank" rel="noopener">🗺️ Open Maps ↗</a>
-              <button onclick="deleteSite('${s.id}')">✕</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function updateTimerUI() {
-      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0'), s = String(timerSeconds % 60).padStart(2, '0');
-      document.getElementById('timer-display').textContent = `${m}:${s}`;
-    }
-    function setTimerMinutes(mins) { pauseTimer(); selectedDurationMin = mins; timerSeconds = mins * 60; document.getElementById('timer-status').textContent = `Configured for ${mins}m Focus Sprint`; updateTimerUI(); }
-    function startTimer() {
-      if (timerInterval) return;
-      document.getElementById('timer-status').textContent = 'Focus Sprint in Progress...';
-      timerInterval = setInterval(() => { if (timerSeconds > 0) { timerSeconds--; updateTimerUI(); } else { completeFocusBlock(); } }, 1000);
-    }
-    function pauseTimer() { clearInterval(timerInterval); timerInterval = null; document.getElementById('timer-status').textContent = 'Sprint Paused'; }
-    function resetTimer() { pauseTimer(); timerSeconds = selectedDurationMin * 60; document.getElementById('timer-status').textContent = 'Ready for Focus Block'; updateTimerUI(); }
-    function completeFocusBlock() {
-      pauseTimer();
-      localStorage.setItem(KEYS.focus, String(getFocusMinutes() + selectedDurationMin));
-      timerSeconds = selectedDurationMin * 60;
-      updateTimerUI();
-      renderAll();
-      showToast(`Logged +${selectedDurationMin}m focus block!`);
-    }
-
-    function generateExecutiveReport() {
-      const s = getSession(), items = getItems(), sites = getSites(), focus = formatFocusTime(getFocusMinutes()), date = new Date().toISOString().slice(0, 10);
-      const lines = [
-        `OFIS DESKPAL STATUS & FIELD BRIEF — ${date}`,
-        `Prepared By: ${s.name} | ${s.role} (${s.dept})`,
-        `Focus Logged: ${focus} | Deliverables: ${items.length} | Active Sites: ${sites.length}`,
-        `------------------------------------------------------------`,
-        ...items.map(i => `[${i.id}] (${i.type.toUpperCase()} | ${i.priority}) ${i.title}${i.location ? ` @ ${i.location}` : ''}\n   POC: ${i.owner}\n   Notes: ${i.notes.replace(/\n/g, ' / ')}`)
+    (function () {
+      const STORAGE_KEY = "ofisdeskpal_easy_tasks_v1";
+      let tasks = [
+        { id: "T-1", title: "Pick my #1 goal for today", tag: "⚡ Quick Win", done: false },
+        { id: "T-2", title: "Create a cool picture in Corona Cut", tag: "🎬 Creative", done: false }
       ];
-      document.getElementById('report-preview').textContent = lines.join('\n\n');
-    }
-    function copyExecutiveReport() { navigator.clipboard.writeText(document.getElementById('report-preview').textContent).then(() => showToast('Brief copied to clipboard!')); }
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) tasks = JSON.parse(saved);
+      } catch (e) {}
 
-    function exportBackupJSON() {
-      const payload = { app: 'ofisdesk-pal', version: '1.3.0', exportedAt: new Date().toISOString(), session: getSession(), items: getItems(), sites: getSites(), focusMinutes: getFocusMinutes() };
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-      a.download = `ofisdeskpal-v1.3.0-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      showToast('JSON backup exported');
-    }
-    function importBackupJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
+      let activeTaskId = tasks[0] ? tasks[0].id : null;
+      let defaultMinutes = 20;
+      let secondsLeft = defaultMinutes * 60;
+      let timerHandle = null;
+
+      function saveTasks() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks)); } catch (e) {}
+      }
+
+      function playChime() {
         try {
-          const parsed = JSON.parse(e.target.result);
-          if (!Array.isArray(parsed.items)) throw new Error('Invalid schema');
-          localStorage.setItem(KEYS.items, JSON.stringify(parsed.items));
-          if (Array.isArray(parsed.sites)) localStorage.setItem(KEYS.sites, JSON.stringify(parsed.sites));
-          if (parsed.session) localStorage.setItem(KEYS.session, JSON.stringify(parsed.session));
-          if (typeof parsed.focusMinutes === 'number') localStorage.setItem(KEYS.focus, String(parsed.focusMinutes));
-          renderAll();
-          showToast('Workspace backup restored!');
-        } catch { showToast('Invalid Ofis DeskPal JSON file'); }
-        event.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-    function exportItemsCSV() {
-      const rows = [['ID', 'Type', 'Priority', 'Title', 'POC', 'Location', 'Date', 'Notes']];
-      getItems().forEach(i => rows.push([i.id, i.type, i.priority, i.title, i.owner, i.location || '', i.createdAt, i.notes.replace(/\n/g, ' | ')]));
-      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
-      a.download = `ofisdeskpal-deliverables-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-      showToast('CSV exported');
-    }
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.08, ctx.currentTime + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.14);
+            osc.stop(ctx.currentTime + i * 0.14 + 0.35);
+          });
+        } catch (e) {}
+      }
 
-    function openCredentialsModal() {
-      const s = getSession();
-      document.getElementById('cred-name').value = s.name;
-      document.getElementById('cred-dept').value = s.dept;
-      document.getElementById('cred-role').value = s.role;
-      document.getElementById('cred-hub').value = s.hubUrl || '';
-      document.getElementById('cred-modal').classList.add('open');
-    }
-    function closeCredentialsModal() { document.getElementById('cred-modal').classList.remove('open'); }
-    function saveCredentials() {
-      localStorage.setItem(KEYS.session, JSON.stringify({
-        name: document.getElementById('cred-name').value.trim() || DEFAULT_SESSION.name,
-        dept: document.getElementById('cred-dept').value.trim() || DEFAULT_SESSION.dept,
-        role: document.getElementById('cred-role').value,
-        hubUrl: document.getElementById('cred-hub').value.trim()
-      }));
-      closeCredentialsModal();
-      renderAll();
-      showToast('Credentials updated');
-    }
-    function resetCredentials() { localStorage.setItem(KEYS.session, JSON.stringify(DEFAULT_SESSION)); openCredentialsModal(); renderAll(); showToast('Reset to default'); }
+      function updateBuddy() {
+        const open = tasks.filter(t => !t.done);
+        const msgEl = document.getElementById("buddy-message");
+        const btnEl = document.getElementById("buddy-pick-btn");
+        if (open.length === 0) {
+          msgEl.textContent = "🎉 Awesome job! Every task on your list is finished. Add a new one anytime!";
+          btnEl.textContent = "✨ All Caught Up!";
+          return;
+        }
+        const top = open[0];
+        msgEl.textContent = `Start with "${top.title}" for one calm ${defaultMinutes}-minute focus sprint—one step at a time!`;
+        btnEl.textContent = `✨ Focus on "${top.title.slice(0, 22)}"`;
+        btnEl.onclick = () => {
+          activeTaskId = top.id;
+          renderTasks();
+        };
+      }
 
-    function renderAll() { renderSession(); renderItems(); renderSites(); generateExecutiveReport(); }
+      function renderTasks() {
+        const list = document.getElementById("task-list");
+        list.innerHTML = "";
+        tasks.forEach(task => {
+          const row = document.createElement("div");
+          row.className = "task-item" + (task.done ? " done" : "") + (task.id === activeTaskId ? " active-focus" : "");
+          row.innerHTML = `
+            <div class="task-left">
+              <input type="checkbox" ${task.done ? "checked" : ""} aria-label="Mark ${task.title} done" />
+              <div>
+                <div class="task-label" style="font-weight:700;font-size:15px;">${task.title}</div>
+                <span class="pro-only" style="margin:0;padding:0;border:none;font-size:12px;color:#93c5fd;">${task.tag || "⚡ Quick Win"}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="big-btn btn-blue btn-sm" data-focus>🎯 Focus</button>
+              <button type="button" class="big-btn btn-dark btn-sm" data-del>✕</button>
+            </div>
+          `;
+          row.querySelector('input[type="checkbox"]').onchange = (e) => {
+            task.done = e.target.checked;
+            if (task.done) playChime();
+            saveTasks();
+            renderTasks();
+          };
+          row.querySelector("[data-focus]").onclick = () => {
+            activeTaskId = task.id;
+            renderTasks();
+          };
+          row.querySelector("[data-del]").onclick = () => {
+            tasks = tasks.filter(t => t.id !== task.id);
+            saveTasks();
+            renderTasks();
+          };
+          list.appendChild(row);
+        });
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
-    }
-    checkHashImport();
-    initBatteryWatchdog();
-    renderAll();
+        const doneCount = tasks.filter(t => t.done).length;
+        document.getElementById("progress-summary").textContent =
+          `🌟 ${doneCount} of ${tasks.length} tasks finished today!`;
+
+        const active = tasks.find(t => t.id === activeTaskId);
+        document.getElementById("active-task-banner").textContent =
+          active ? `Working on: ${active.title}` : "Working on: Pick any task on the left!";
+
+        updateBuddy();
+      }
+
+      function addTask() {
+        const input = document.getElementById("new-task-input");
+        const tag = document.getElementById("new-task-tag").value;
+        const title = input.value.trim();
+        if (!title) return;
+        const newItem = { id: "T-" + Date.now().toString().slice(-5), title, tag, done: false };
+        tasks.unshift(newItem);
+        activeTaskId = newItem.id;
+        input.value = "";
+        saveTasks();
+        renderTasks();
+      }
+
+      document.getElementById("add-task-btn").addEventListener("click", addTask);
+      document.getElementById("new-task-input").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") addTask();
+      });
+
+      function renderClock() {
+        const m = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+        const s = String(secondsLeft % 60).padStart(2, "0");
+        document.getElementById("timer-clock").textContent = `${m}:${s}`;
+      }
+
+      document.getElementById("start-timer-btn").addEventListener("click", function () {
+        if (timerHandle) {
+          clearInterval(timerHandle);
+          timerHandle = null;
+          this.textContent = "▶️ Start Focus Timer";
+          return;
+        }
+        this.textContent = "⏸️ Pause Timer";
+        timerHandle = setInterval(() => {
+          if (secondsLeft > 0) {
+            secondsLeft--;
+            renderClock();
+          } else {
+            clearInterval(timerHandle);
+            timerHandle = null;
+            document.getElementById("start-timer-btn").textContent = "▶️ Start Focus Timer";
+            playChime();
+            alert("🎉 Focus sprint complete! Check off your task or take a quick stretch break.");
+          }
+        }, 1000);
+      });
+
+      document.getElementById("reset-timer-btn").addEventListener("click", () => {
+        clearInterval(timerHandle);
+        timerHandle = null;
+        document.getElementById("start-timer-btn").textContent = "▶️ Start Focus Timer";
+        secondsLeft = defaultMinutes * 60;
+        renderClock();
+      });
+
+      document.querySelectorAll("[data-mins]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          defaultMinutes = Number(btn.getAttribute("data-mins")) || 20;
+          secondsLeft = defaultMinutes * 60;
+          renderClock();
+          updateBuddy();
+        });
+      });
+
+      document.getElementById("clear-done-btn").addEventListener("click", () => {
+        tasks = tasks.filter(t => !t.done);
+        saveTasks();
+        renderTasks();
+      });
+
+      document.getElementById("export-csv-btn").addEventListener("click", () => {
+        const rows = [["Task", "Tag", "Completed"], ...tasks.map(t => [t.title, t.tag, t.done ? "Yes" : "No"])];
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+        a.download = "ofisdesk-pal-tasks.csv";
+        a.click();
+      });
+
+      const modeBtn = document.getElementById("mode-toggle-btn");
+      modeBtn.addEventListener("click", () => {
+        const isPro = document.body.classList.toggle("pro-mode");
+        modeBtn.textContent = isPro ? "🔧 Pro Mode: ON" : "🎈 Easy Mode: ON";
+      });
+
+      if (window.CoronaBridge && CoronaBridge.mountHowToGuide) {
+        CoronaBridge.mountHowToGuide({
+          appTitle: "Ofis DeskPal (Daily Task & Focus Organizer)",
+          steps: [
+            { emoji: "1️⃣", title: "Add Today's Tasks", text: "Type one thing you want to finish in the box and click '+ Add Task'.", targetSelector: "#new-task-input" },
+            { emoji: "2️⃣", title: "Start Your Focus Timer", text: "Click 'Pick My Next Task' on the Focus & Task Buddy card, then press 'Start Focus Timer'.", targetSelector: "#ai-buddy-card" },
+            { emoji: "3️⃣", title: "Check It Off & Celebrate!", text: "Click the checkbox next to your task when you finish to hear a victory chime!", targetSelector: "#task-list" }
+          ]
+        });
+      }
+
+      renderClock();
+      renderTasks();
+    })();
   </script>
 </body>
 </html>
