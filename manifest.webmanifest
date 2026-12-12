@@ -1,0 +1,20 @@
+{
+  "name": "Ofis DeskPal — Executive, Field Ops & Study Command Center",
+  "short_name": "Ofis DeskPal",
+  "description": "Zero-dependency offline PWA for P1/P2 SOP & RCA runbooks, Meeting & Class Prep, .ics Calendar Import, Site Navigator, Battery Watchdog, and Voice Dictation.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#0f172a",
+  "categories": ["productivity", "business", "utilities", "education"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230b1120'/%3E%3Crect x='24' y='24' width='464' height='464' rx='96' fill='none' stroke='%2338bdf8' stroke-width='20'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='250'%3E%F0%9F%92%BC%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
